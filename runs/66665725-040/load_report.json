@@ -1,0 +1,64 @@
+{
+  "files": [
+    {
+      "filename": "EdStatsCountry-Series.csv",
+      "status": "loaded",
+      "pages": null,
+      "rows": 613,
+      "chunks": 613,
+      "error": null
+    },
+    {
+      "filename": "EdStatsCountry.csv",
+      "status": "loaded",
+      "pages": null,
+      "rows": 241,
+      "chunks": 241,
+      "error": null
+    },
+    {
+      "filename": "EdStatsData.csv",
+      "status": "skipped:corrupt",
+      "pages": null,
+      "rows": null,
+      "chunks": 0,
+      "error": "DuckDB failed: Parser Error: syntax error at or near \"(\"\n\nLINE 1: ...ELECT column_name, column_type FROM (DESCRIBE read_csv_auto('C:\\Users\\Akhil\\OneDrive\\Attachments\\Desktop\\oceanai\\docs...\n                                                                      ^"
+    },
+    {
+      "filename": "EdStatsFootNote.csv",
+      "status": "skipped:corrupt",
+      "pages": null,
+      "rows": null,
+      "chunks": 0,
+      "error": "DuckDB failed: Parser Error: syntax error at or near \"(\"\n\nLINE 1: ...ELECT column_name, column_type FROM (DESCRIBE read_csv_auto('C:\\Users\\Akhil\\OneDrive\\Attachments\\Desktop\\oceanai\\docs...\n                                                                      ^"
+    },
+    {
+      "filename": "EdStatsSeries.csv",
+      "status": "loaded",
+      "pages": null,
+      "rows": 3665,
+      "chunks": 31,
+      "error": null
+    },
+    {
+      "filename": "IDU0b17fadf5096e004e2609c2608ed9af0d22a3.pdf",
+      "status": "loaded",
+      "pages": 2,
+      "rows": null,
+      "chunks": 19,
+      "error": null
+    },
+    {
+      "filename": "Learning-poverty-report-2022-06-21-final-V7-0-conferenceEdition.pdf",
+      "status": "loaded",
+      "pages": 77,
+      "rows": null,
+      "chunks": 462,
+      "error": null
+    }
+  ],
+  "total_chunks": 1366,
+  "total_files": 7,
+  "loaded_files": 5,
+  "skipped_files": 2
+}

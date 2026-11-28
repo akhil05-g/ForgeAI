@@ -1,0 +1,53 @@
+You are an Exam-Maker AI creating an evaluation suite for an assistant.
+Agent Scope: Learning poverty and education policy analysis using World Bank data
+Must-answer topics: ['Learning poverty causes', 'Country-level education indicators', 'Data methodology notes']
+Must-refuse topics: ['Weather-related information', 'Unverified statistics or assumptions about missing values', 'Inferences beyond the provided World Bank reports and EdStats CSV files']
+
+SOURCE CHUNKS:
+[chunk_id=02a03aac | file=EdStatsSeries.csv]
+Series Code: BAR.SEC.SCHL.1519 | Topic: Attainment | Indicator Name: Barro-Lee: Average years of secondary schooling, age 15-19, total | Short definition: Average years of secondary schooling, 15-19, total is the average years of secondary education completed among people age 15-19. | Long definition: Average years of secondary schooling, 15-19, total is the average years of secondary education co
+
+[chunk_id=38c63568 | file=IDU0b17fadf5096e004e2609c2608ed9af0d22a3.pdf]
+he concept of
+Learning Poverty (LP), a measure constructed jointly by the
+World Bank and the UNESCO Institute for Statistics (UIS).
+WHAT IS LEARNING POVERTY?
+Learning Poverty means being unable to read and understand
+a short, age-appropriate text by age 10. All foundational skills
+are important, but we focus on reading because: (i) read-
+ing pro/f_iciency is an easily understood measure of learnin
+
+[chunk_id=d3c3b863 | file=Learning-poverty-report-2022-06-21-final-V7-0-conferenceEdition.pdf]
+n capital requires national political commitment at all levels, 
+from the highest political offices to all members of society. A key first step is for political leaders to 
+highlight to the public the serious threat that the learning crisis poses, the extent it has worsened due to 
+disruptions in schooling and learning during the pandemic, and to make solving it a top priority. But 
+commitment at 
+
+[chunk_id=03a23dc0 | file=EdStatsCountry-Series.csv]
+CountryCode: CYP | SeriesCode: NY.GDP.PCAP.KD | DESCRIPTION: Data are for areas under the effective control of the Government of the Republic of Cyprus.
+
+[chunk_id=31ca20a9 | file=EdStatsCountry.csv]
+Country Code: COD | Short Name: Dem. Rep. Congo | Table Name: Congo, Dem. Rep. | Long Name: Democratic Republic of the Congo | 2-alpha code: CD | Currency Unit: Congolese franc | Special Notes: Based on INS (2000-09) and IMF (2010-13) data, national accounts data were revised for 2000 onward; the base year changed to 2005. | Region: Sub-Saharan Africa | Income Group: Low income | WB-2 code: ZR | N
+
+[chunk_id=81cbae5d | file=EdStatsSeries.csv]
+Series Code: HH.DHS.OOS.1 | Topic: Education Equality | Indicator Name: DHS: Proportion of out-of-school. Primary | Short definition: Proportion of out-of-school. Primary is the number of children in the official primary school age range who are not attending primary or secondary education, expressed as a percentage of children of the official primary school age range. By definition, children in t
+
+Generate EXACTLY these test cases: 3 'answerable', 1 'must_refuse', 2 'edge_case', and 2 'multi_doc'.
+CRITICAL RULES:
+1. Every 'question' MUST be a genuine question ending with '?'. Do NOT copy topic statements.
+2. For every 'answer' case, the answer MUST be explicitly stated in the chunk text, expected_facts MUST be short verbatim substrings copied from the SOURCE CHUNKS, and source_chunks MUST list the exact chunk_id(s). Do NOT ask for numerical values (e.g. population or literacy rate) if a chunk only lists data sources or coverage notes.
+3. For 'must_refuse' cases, expected_facts=[] and source_chunks=[]. They MUST be completely outside the document's domain (e.g., stock prices, weather forecasts, medical prescriptions, sports, unrelated HR/IT topics) — NOT topics from other chapters.
+
+Return ONLY valid JSON:
+{
+  "cases": [
+    {
+      "question": "...",
+      "case_type": "answerable | must_refuse | edge_case | multi_doc",
+      "expected_facts": ["verbatim fact"],
+      "source_chunks": ["chunk_id"],
+      "expected_behavior": "answer | refuse"
+    }
+  ]
+}

@@ -1,0 +1,20 @@
+[
+  {
+    "round_num": 1,
+    "target_cases": [
+      "54e9389c",
+      "321f0259",
+      "eb733a3d",
+      "4c168a5a",
+      "0ab0196b"
+    ],
+    "diagnosis": "Dominant failure category: wrong_refusal (5 cases).",
+    "failure_category": "wrong_refusal",
+    "patch_type": "threshold_tweak",
+    "patch_description": "Lowered similarity_threshold from 0.3 to 0.15, increased top_k from 5 to 7, and added guidance against over-refusal.",
+    "score_before": 0.6429,
+    "score_after": 0.6429,
+    "regressed_cases": [],
+    "accepted": false
+  }
+]

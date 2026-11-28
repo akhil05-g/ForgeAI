@@ -1,0 +1,49 @@
+[
+  {
+    "round_num": 1,
+    "target_cases": [
+      "48971a2a",
+      "b384beb8",
+      "f25ed8d4"
+    ],
+    "diagnosis": "Dominant failure category: hallucination (3 cases).",
+    "failure_category": "hallucination",
+    "patch_type": "prompt_edit",
+    "patch_description": "Added strict grounding rule to system_prompt and raised similarity_threshold from 0.3 to 0.4.",
+    "score_before": 0.6429,
+    "score_after": 0.7857,
+    "regressed_cases": [],
+    "accepted": true
+  },
+  {
+    "round_num": 2,
+    "target_cases": [
+      "74aca56b",
+      "9abcd8fc"
+    ],
+    "diagnosis": "Dominant failure category: wrong_refusal (2 cases).",
+    "failure_category": "wrong_refusal",
+    "patch_type": "threshold_tweak",
+    "patch_description": "Lowered similarity_threshold from 0.4 to 0.25, increased top_k from 5 to 7, and added guidance against over-refusal.",
+    "score_before": 0.7857,
+    "score_after": 0.8571,
+    "regressed_cases": [
+      "48971a2a"
+    ],
+    "accepted": true
+  },
+  {
+    "round_num": 3,
+    "target_cases": [
+      "48971a2a"
+    ],
+    "diagnosis": "Dominant failure category: hallucination (1 cases).",
+    "failure_category": "hallucination",
+    "patch_type": "prompt_edit",
+    "patch_description": "Added strict grounding rule to system_prompt and raised similarity_threshold from 0.25 to 0.35.",
+    "score_before": 0.8571,
+    "score_after": 0.8571,
+    "regressed_cases": [],
+    "accepted": false
+  }
+]

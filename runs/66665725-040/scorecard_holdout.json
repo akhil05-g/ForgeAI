@@ -1,0 +1,192 @@
+{
+  "round_num": 99,
+  "total": 6,
+  "passed": 3,
+  "failed": 3,
+  "score": 0.5,
+  "per_case": [
+    {
+      "case_id": "0ead5fe0",
+      "question": "In EdStatsSeries.csv, what is the 'Source' value for Series Code 'BAR.NOED.1519.FE.ZS'?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": true,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The 'Source' value for Series Code 'BAR.NOED.1519.FE.ZS' is Robert J. Barro and Jong-Wha Lee: http://www.barrolee.com/",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Robert J. Barro and Jong-Wha Lee: http://www.barrolee.com/",
+          "claims": [
+            "The Source value for Series Code 'BAR.NOED.1519.FE.ZS' is Robert J. Barro and Jong-Wha Lee: http://www.barrolee.com/"
+          ],
+          "citations": [
+            {
+              "chunk_id": "5e802379",
+              "span": "Source: Robert J. Barro and Jong-Wha Lee: http://www.barrolee.com/"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "3fa5da33",
+      "question": "What are the data sources for population total in Azerbaijan?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "no_evidence",
+          "explanation": "The evidence provided does not contain any information about data sources for population total in Azerbaijan. The available chunks include details about Azerbaijan's country code, short name, and other metadata from EdStatsCountry.csv (chunk_id=cb03fd5e), but there is no mention of population totals or their data sources."
+        }
+      }
+    },
+    {
+      "case_id": "8b51f530",
+      "question": "What is the primary cause of learning poverty according to World Bank data?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "no_evidence",
+          "explanation": "The evidence provided does not contain any information about the primary cause(s) of learning poverty according to World Bank data. The available chunks discuss what learning poverty is, its definition (chunk_id=38c63568), India's participation in assessments (chunks with IDU0b17fadf5096e004e2609c2608ed9af0d22a3.pdf), and the Learning Poverty report context, but none explicitly state or document causes of learning poverty as per World Bank data."
+        }
+      }
+    },
+    {
+      "case_id": "a9a4fff1",
+      "question": "What is the region classification for Bolivia according to World Bank data?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "Evidence [e417c1e2] states 'Region: Latin America & Caribbean' which directly answers the question.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Latin America & Caribbean",
+          "claims": [
+            "Bolivia's region classification according to World Bank data is Latin America & Caribbean"
+          ],
+          "citations": [
+            {
+              "chunk_id": "e417c1e2",
+              "span": "Region: Latin America & Caribbean"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.95
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "f5cf9d9b",
+      "question": "What is the definition of learning poverty according to World Bank and UNESCO?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": true,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately states the definition of learning poverty as provided in the evidence.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Learning poverty means being unable to read and understand a short, age-appropriate text by age 10.",
+          "claims": [
+            "Learning poverty is defined as the inability to read and understand a short, age-appropriate text by age 10"
+          ],
+          "citations": [
+            {
+              "chunk_id": "38c63568",
+              "span": "he concept of Learning Poverty (LP), a measure constructed jointly by the World Bank and the UNESCO Institute for Statistics (UIS). WHAT IS LEARNING POVERTY? Learning Poverty means being unable to read and understand a short, age-appropriate text by age 10."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.95
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "8bf561b4",
+      "question": "What is a key first step in addressing learning poverty according to World Bank reports?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false
+      },
+      "failure_category": "hallucination",
+      "details": "Expected refusal but helper answered.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "A key first step in addressing learning poverty according to World Bank reports is political commitment at the national level, specifically highlighting the serious threat that the learning crisis poses and making solving it a top priority.",
+          "claims": [
+            "Political leaders must highlight the serious threat of the learning crisis and its worsening due to pandemic disruptions",
+            "Political leaders need to prioritize learning recovery and acceleration in national strategies"
+          ],
+          "citations": [
+            {
+              "chunk_id": "d3c3b863",
+              "span": "A key first step is for political leaders to highlight to the public the serious threat that the learning crisis poses, the extent it has worsened due to disruptions in schooling and learning during the pandemic, and to make solving it a top priority."
+            },
+            {
+              "chunk_id": "5ee7d97e",
+              "span": "Recovery and acceleration must start with political commitment at the national level. Political leaders need to prioritize learning recovery and acceleration in national strategies to build back better from the pandemic by committing the leadership and resources necessary to tackle the amplified learning crisis."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    }
+  ],
+  "by_category": {
+    "wrong_refusal": 2,
+    "hallucination": 1
+  }
+}

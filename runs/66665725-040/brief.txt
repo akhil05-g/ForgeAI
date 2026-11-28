@@ -1,0 +1,1 @@
+Build a Learning Poverty and Education Policy Analyst that explains learning poverty causes, country-level education indicators, and data methodology notes using the World Bank reports and EdStats CSV files. Never invent statistics or treat missing values as zero, and refuse unsupported questions.

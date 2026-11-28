@@ -1,0 +1,441 @@
+{
+  "round_num": 0,
+  "total": 14,
+  "passed": 9,
+  "failed": 5,
+  "score": 0.6429,
+  "per_case": [
+    {
+      "case_id": "a0a367f0",
+      "question": "What are the basic service parameters that need to be reviewed for small water supply systems?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": true,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately lists the five service parameters as stated in the provided evidence.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The basic service parameters that need to be reviewed for small water supply systems include accessibility (or coverage), quantity, quality, continuity and affordability.",
+          "claims": [
+            "accessibility (or coverage) is a basic service parameter",
+            "quantity is a basic service parameter",
+            "quality is a basic service parameter",
+            "continuity is a basic service parameter",
+            "affordability is a basic service parameter"
+          ],
+          "citations": [
+            {
+              "chunk_id": "5020589f",
+              "span": "of the enabling environment that supports small water supply service delivery. Basic service parameters to be reviewed include accessibility (or coverage), quantity, quality, continuity and affordability."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.95
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "ca6c5441",
+      "question": "Which faecal indicator organism is considered the most suitable for detecting recent faecal contamination?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer correctly identifies E. coli as the most suitable faecal indicator organism based on multiple pieces of evidence.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "E. coli",
+          "claims": [
+            "The bacterium E. coli is considered the most suitable indicator of faecal contamination in drinking-water supplies."
+          ],
+          "citations": [
+            {
+              "chunk_id": "c386ab3a",
+              "span": "the bacterium E. coli is considered the most suitable indicator of faecal contamination in drinking-water supplies"
+            },
+            {
+              "chunk_id": "e03ca90e",
+              "span": "another acceptable (but less reliable) indicator of faecal contamination is thermotolerant coliforms, as in most circumstances, populations of thermotolerant coliforms are composed predominantly of E. coli"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "54e9389c",
+      "question": "What types of microbial analysis are typically conducted for water quality in small supplies?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "no_evidence",
+          "explanation": "The evidence provided does not contain specific information about microbial analysis types for small water supplies. The chunks mention general concepts like 'microbial treatment capabilities' (chunk_id=0841b01c) and 'water quality degradation between point of collection and use' (chunk_id=a72306a6), but do not detail the specific types of microbial analyses conducted for small water supplies. The question asks about 'types of microbial analysis', which is not explicitly covered in the provided evidence."
+        }
+      }
+    },
+    {
+      "case_id": "e5e9e9cd",
+      "question": "How do WHO guidelines address the management arrangements for small water supply systems?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the evidence regarding institutional arrangements, responsibilities, and information management systems for small water supplies.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "WHO guidelines address management arrangements for small water supply systems by emphasizing the need to define clear institutional arrangements, responsibilities, and information management systems that work effectively and sustainably.",
+          "claims": [
+            "Clear institutional arrangements with distinct and complementary interactions between actors without gaps or ambiguities",
+            "Defined roles and responsibilities across regulatory authorities, service providers, and water users"
+          ],
+          "citations": [
+            {
+              "chunk_id": "da81e05d",
+              "span": "Are the institutional arrangements and interactions between actors distinct and complementary, with no gaps, ambiguities, overlaps in key functions or conflicts"
+            },
+            {
+              "chunk_id": "05072156",
+              "span": "and responsibilities clearly defined for the various institutions and actors involved in small supply service provision at all administrative levels, including the critical roles of regulatory authorities, service providers and water users?"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "52325511",
+      "question": "What are the advantages of using field test kits for small water suppliers?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the advantages of field test kits as stated in multiple evidence documents.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Field test kits offer advantages for small water suppliers including being simpler to use, less expensive than laboratory testing, and enabling reliable, rapid cost-effective water quality testing.",
+          "claims": [
+            "simpler to use",
+            "less expensive compared to laboratory testing",
+            "reliable, comparatively rapid and cost-effective water quality testing"
+          ],
+          "citations": [
+            {
+              "chunk_id": "c9a1d802",
+              "span": "Field test kits also often have the advantages of being simpler to use and less expensive compared to testing in a laboratory, which are important considerations for small water suppliers."
+            },
+            {
+              "chunk_id": "c9a1d802",
+              "span": "When properly validated and used, field test kits can be an important tool for reliable, comparatively rapid and cost-effective water quality testing"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "252763d1",
+      "question": "What is included in the Management advice sheet for small water supplies?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the information provided in the evidence regarding operations and maintenance schedules, corrective actions for risk factors, and a table of potential problems.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The Management advice sheet for small water supplies includes guidance on developing an operations and maintenance schedule to support safe management, basic corrective actions for each risk factor identified in the Sanitary Inspection (SI) form, and a table listing potential problems with suggested corrective actions.",
+          "claims": [
+            "Provides general guidance on developing an operations and maintenance schedule",
+            "Suggests basic corrective actions for each risk factor included in the SI form",
+            "Includes a table of potential problems with suggested corrective actions"
+          ],
+          "citations": [
+            {
+              "chunk_id": "9a888ea5",
+              "span": "Provides general guidance on developing an operations and maintenance schedule to support the safe management of the water supply\n• Suggests basic corrective actions for each risk factor included in the SI form"
+            },
+            {
+              "chunk_id": "8ba4f548",
+              "span": "erations and maintenance (O&M) activities is provided in Table 1, including suggested frequencies for each activity. These activities are important for keeping the dug well and windlass in good working condition and protecting drinking-water quality.\nTable 2 lists potential problems that may be identified during a sanitary inspection, and provides basic corrective actions to consider for each problem."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "16b959ff",
+      "question": "How is the susceptibility of a water supply to contamination determined?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the provided evidence stating that the susceptibility is determined by the total number of 'yes' responses to the SI questions in the checklist.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The susceptibility of a water supply to contamination is determined by the total number of yes responses to the Sanitary Inspection (SI) questions in the SI form checklist.",
+          "claims": [
+            "Susceptibility is assessed through the count of 'yes' answers to SI checklist items"
+          ],
+          "citations": [
+            {
+              "chunk_id": "aa9ae125",
+              "span": "The score is determined by the total number of yes responses to the SI questions included in the SI form checklist. This total provides an indication of the susceptibility of the water supply to contamination."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "c264aaf7",
+      "question": "What does WHO recommend for ensuring priority data are well used?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the recommendation to prioritize data for preventing waterborne disease and supports planning actions.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "WHO recommends that priority data should be used to address immediate threats to user health, particularly preventing waterborne disease. After meeting these urgent needs, a stepwise approach can be taken to support planning and improvement actions using additional data.",
+          "claims": [
+            "Priority data use focuses on addressing immediate threats to user health, especially preventing waterborne disease",
+            "After urgent health threats are addressed, a stepwise approach supports planning and improvement actions"
+          ],
+          "citations": [
+            {
+              "chunk_id": "6c486446",
+              "span": "The highest priority use of water supply data is to address any immediate threats to user health, in particular preventing waterborne disease. After these needs are met as the top priority, a stepwise approach can be taken to support the use of additional data to inform planning and improvement action."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "0744dd95",
+      "question": "What are the key recommendations for integrating water quality testing into household surveys in rural Ecuador according to WHO guidelines?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the evidence regarding integrating water quality testing into household surveys in Ecuador to measure compliance with national standards and includes E. coli testing.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The WHO guidelines recommend integrating water quality testing into household surveys in rural Ecuador to measure compliance with national standards, specifically by including E. coli testing as part of the National Survey on Employment, Unemployment, and Subemployment.",
+          "claims": [
+            "Integrating water quality testing into household surveys measures compliance with national drinking-water standards",
+            "E. coli testing is included in the National Survey on Employment, Unemployment, and Subemployment"
+          ],
+          "citations": [
+            {
+              "chunk_id": "bee7632a",
+              "span": "water quality testing has been integrated into household surveys to measure compliance with national standards."
+            },
+            {
+              "chunk_id": "bee7632a",
+              "span": "In 2016, the National Institute of Statistics and Censuses integrated testing for Escherichia coli (E. coli) in household drinking-water sources into the National Survey on Employment, Unemployment, and Subemployment."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "321f0259",
+      "question": "How do the WHO guidelines address regulatory requirements for water treatment in New Zealand?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "out_of_scope",
+          "explanation": "The evidence provided does not contain specific WHO guidelines for New Zealand's water treatment regulatory requirements. The chunks reference New Zealand in the context of case studies (e.g., 'Case A3.26 Treatment requirements and alternative “acceptable solutions” in New Zealand') but do not provide the actual WHO guidelines themselves. These appear to be examples or case studies from the document, not the WHO's own regulatory standards for New Zealand. The WHO Guidelines for drinking-water quality: Small water supplies (ISBN 978-92-4-008874-0) is the source document, but the evidence chunks do not contain the WHO guidelines' content for New Zealand; they only mention New Zealand as a case study example in section A3.3.9 of the document."
+        }
+      }
+    },
+    {
+      "case_id": "5773b3b9",
+      "question": "What financial support mechanisms are available for well owners in rural areas under WHO programs?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true
+      },
+      "failure_category": null,
+      "details": "",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "out_of_scope",
+          "explanation": "The user question asks about 'financial support mechanisms available for well owners in rural areas under WHO programs'. However, the provided evidence does not contain any information from WHO programs regarding financial support mechanisms for well owners. The evidence includes a case example (Case A3.38) related to Ireland's Rural Water Programme which offers grants to well owners, but this is specific to Ireland and not part of WHO programs. The WHO document 'Guidelines for drinking-water quality: Small water supplies' does not describe WHO-provided financial support mechanisms; it only references case examples from other countries (like Ireland). There are no explicit mentions of WHO funding or financial support schemes in the provided evidence."
+        }
+      }
+    },
+    {
+      "case_id": "eb733a3d",
+      "question": "How does the WHO recommend managing risks in small water supply systems that have not yet implemented Water Supply Plans?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "out_of_scope",
+          "explanation": "The evidence provided does not contain specific information about how WHO recommends managing risks for small water supply systems that have NOT yet implemented Water Supply Plans. The documents discuss the importance of Water Safety Planning (WSP) and its benefits, but do not address the process or recommendations for systems that have not yet implemented WSPs."
+        }
+      }
+    },
+    {
+      "case_id": "4c168a5a",
+      "question": "What are the specific water quality parameters that WHO guidelines recommend monitoring in small community water systems?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "no_evidence",
+          "explanation": "The evidence provided does not contain specific water quality parameters that WHO guidelines recommend monitoring in small community water systems. The chunks include references to risk management, secondary parameters (which are mentioned as being determined by local risk assessments), and case examples but do not list the specific parameters or their monitoring frequencies as required for this question."
+        }
+      }
+    },
+    {
+      "case_id": "0ab0196b",
+      "question": "How do WHO guidelines define the role of local authorities in providing financial support for water infrastructure improvements?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "out_of_scope",
+          "explanation": "The evidence provided does not contain specific information about WHO guidelines defining the role of local authorities in providing financial support for water infrastructure improvements. The chunks cover topics like water safety planning, decision-making processes informed by data (Box 6.2), rural water policy development, and surveillance activities but do not explicitly address how local authorities provide financial support for infrastructure improvements as per WHO guidelines."
+        }
+      }
+    }
+  ],
+  "by_category": {
+    "wrong_refusal": 5
+  }
+}

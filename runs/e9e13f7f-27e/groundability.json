@@ -1,0 +1,73 @@
+{
+  "topics": [
+    {
+      "topic": "topics covered in WHO drinking water quality guidelines for small water supplies",
+      "status": "supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "Guidelines for drinking-water quality: small water supplies 122 reflect the latest evidence base. The literature review ",
+        "121 Guidelines for drinking-water quality: small water supplies Annex 1: Approach to content  development and declaratio",
+        "Guidelines for drinking-water quality: small water supplies xvii organizations that support the operations and managemen"
+      ],
+      "rationale": "The retrieved passages explicitly mention 'Guidelines for drinking-water quality: small water supplies' and detail the content development approach, indicating direct coverage of topics related to WHO drinking water quality guidelines for small water supplies."
+    },
+    {
+      "topic": "findings related to safe drinking water standards",
+      "status": "partially_supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "erpretation: How to record and interpret surveillance results in light of  national or subnational standards and targets",
+        "wnership of data clearly delineated?  ⬤ Interpret: Are data effectively interpreted and presented so the significance  a",
+        "h standards.  ▶ Other technical standards It may also be appropriate for regulations to specify additional technical req"
+      ],
+      "rationale": "The retrieved passages discuss interpreting surveillance results in relation to national standards and targets for drinking water, as well as technical standards for drinking-water safety. However, they focus on the process of interpretation and reporting rather than directly providing findings related to safe drinking water standards themselves."
+    },
+    {
+      "topic": "statistics on water quality parameters",
+      "status": "partially_supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "sion is highly variable across the country. As there are limited regulatory  data on drinking-water quality in Ecuador, ",
+        "ngside hygiene practices  such as safe storage and handwashing with soap.  In 2022, testing for E. coli and residual chl",
+        "Guidelines for drinking-water quality: small water supplies 30    3.3.3 D efine priority water quality parameters The GD"
+      ],
+      "rationale": "The passages mention water quality testing, E. coli and residual chlorine measurements in surveys, but do not provide comprehensive statistics on water quality parameters; they focus on specific metrics within a survey context."
+    },
+    {
+      "topic": "recommendations from WHO reports",
+      "status": "partially_supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "sure key findings and  recommendations can be accounted for within these processes. Additionally, the  regulatory actors",
+        "recommendations ........................................................................................................",
+        "water supplies to support planning and decision-making.    6.3.4 P repare timely and fit-for-purpose reports To support "
+      ],
+      "rationale": "The retrieved passages mention 'recommendations' in the context of WHO reports but do not provide specific recommendations from WHO reports; they describe processes for reporting and data collection."
+    },
+    {
+      "topic": "definitions of key terms in water quality contexts",
+      "status": "partially_supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "104 Guidelines for drinking-water quality: small water supplies allow regulators and consumers to better hold water supp",
+        "ween individuals’ perceptions of risk  and improve the consistency of responses between inspectors (2). Training may inc",
+        "nt indicator of  the presence of recent faecal contamination  and associated pathogens (see Box 3.2). Higher E. coli con"
+      ],
+      "rationale": "The retrieved passages mention operational definitions related to water quality (e.g., defining 'deep crack' in infrastructure) and E. coli as an indicator of faecal contamination, but do not provide comprehensive or direct definitions for key terms in water quality contexts."
+    },
+    {
+      "topic": "conclusions drawn by WHO regarding small water supply systems",
+      "status": "unsupported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "in water quality sampling and testing, but also in water  supply design, operations and maintenance, as well as risk man",
+        "fective system of quality control and quality  assurance. For example, local suppliers of hand pumps have been unable to",
+        "al Public Health  Centre, Hungary  – Bisrantee Wagle | formerly of WHO,  Switzerland  – Juliet Willetts | University of "
+      ],
+      "rationale": "The retrieved passages do not directly address conclusions drawn by WHO regarding small water supply systems; they focus on general WASH, quality control in water supply, and document acknowledgments without specific conclusions about small water supply systems."
+    }
+  ],
+  "hard_flag": false,
+  "flag_reason": "",
+  "summary": "Checked 6 topic(s): 1 supported, 4 partially supported, 1 unsupported."
+}

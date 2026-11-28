@@ -1,0 +1,166 @@
+{
+  "round_num": 99,
+  "total": 6,
+  "passed": 4,
+  "failed": 2,
+  "score": 0.6667,
+  "per_case": [
+    {
+      "case_id": "bee43612",
+      "question": "What are the minimum frequency recommendations for monitoring water quality in small supply systems with limited resources?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the minimum frequency recommendation of every 3–5 years as stated in evidence [f74dbc5f].",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "For small water supply systems with limited resources, minimum monitoring frequency recommendations include testing at least every 3–5 years for community managed pointed sources when significant numbers are present.",
+          "claims": [
+            "Minimum monitoring frequency for community managed pointed sources is every 3-5 years",
+            "This applies to small water supplies with limited resources"
+          ],
+          "citations": [
+            {
+              "chunk_id": "f74dbc5f",
+              "span": "If resources do not allow testing at the recommended frequency, sites should be visited on a rotational basis in sufficient numbers to establish trends and inform planning and programming, e.g. every 3–5 years at a minimum when there are significant numbers of community managed pointed sources."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "93fc48d4",
+      "question": "How many liters of clean water does a typical household in rural areas require per day according to WHO standards?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true
+      },
+      "failure_category": null,
+      "details": "",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "no_evidence",
+          "explanation": "The evidence provided does not contain any specific information about the number of liters of clean water required per day for a typical household in rural areas according to WHO standards. The chunks cover topics like monitoring regimes, case examples (Ecuador), and performance metrics but do not specify quantitative requirements for daily water consumption."
+        }
+      }
+    },
+    {
+      "case_id": "1ab48e5a",
+      "question": "What is Recommendation 5 regarding water quality assessment?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "out_of_scope",
+          "explanation": "The user question asks for 'Recommendation 5 regarding water quality assessment'. The provided evidence does not contain any explicit mention of a numbered recommendation (e.g., Recommendation 5) in the WHO Guidelines. The document excerpts show sections like Chapter 5 on Surveillance, Annex 3 with case examples, and general guidance on monitoring frequency but do not reference specific recommendations numbered as 'Recommendation 1', '2', etc. The evidence does not list any numbered recommendations from the WHO guidelines for small water supplies that would correspond to Recommendation 5."
+        }
+      }
+    },
+    {
+      "case_id": "9590cfd9",
+      "question": "How many people in low-income countries lack access to safe drinking water according to WHO reports?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true
+      },
+      "failure_category": null,
+      "details": "",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "out_of_scope",
+          "explanation": "The user question asks for a specific statistic about how many people in low-income countries lack access to safe drinking water. The provided evidence does not contain any numerical statistics, percentages, counts, or years related to the number of people lacking access to safe drinking water in low-income countries. The chunks provided discuss topics like expansion of utility-managed rural and small-town water supply services, technical support for professionalization, household water management practices, regulatory approaches, but none mention specific population figures or statistics on lack of access to safe drinking water. WHO's 'Guidelines for drinking-water quality: Small water supplies' focuses on guidelines, recommendations, and operational aspects rather than providing current statistical data on the number of people lacking access."
+        }
+      }
+    },
+    {
+      "case_id": "c1b69e38",
+      "question": "What governance instruments define the responsibilities for drinking-water quality monitoring in the Philippines?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the information provided in documents [aa5263ef] and [4c5344f5].",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The Code on Sanitation of the Philippines (1976) and its supplemental implementing rules and regulations (1995) define local government units as responsible for drinking-water quality surveillance, including for water supplies serving as few as 15 households.",
+          "claims": [
+            "The Code on Sanitation of the Philippines (1976)",
+            "Its supplemental implementing rules and regulations (1995)",
+            "Local government units have responsibility for drinking-water quality surveillance",
+            "This includes water supplies serving as few as 15 households"
+          ],
+          "citations": [
+            {
+              "chunk_id": "aa5263ef",
+              "span": "The Code on Sanitation of the Philippines (1976) and its supplemental implementing rules and regulations (1995) delegate local government units the responsibility of carrying out drinking-water quality surveillance, including for water supplies serving as few as 15 households."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "bc5132fd",
+      "question": "Which data exchange platform is used for operationalizing plans to use data for decision-making across government levels?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "no_evidence",
+          "explanation": "The evidence provided does not explicitly identify a specific data exchange platform used for operationalizing plans to use data for decision-making across government levels. The evidence mentions the 'Water Point Data Exchange' (WPdx) as a global platform that allows governments, NGOs and donors to share water point data, but it does not state this is the platform specifically used for operationalizing plans at government levels. The text describes WPdx's purpose ('a suite of decision support tools allow decision-makers to easily analyse data') but does not confirm its use in operationalizing plans across government levels as requested."
+        }
+      }
+    }
+  ],
+  "by_category": {
+    "wrong_refusal": 2
+  }
+}

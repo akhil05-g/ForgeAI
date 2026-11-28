@@ -43,5 +43,9 @@ Prompt engineering_-.pdf
 # Run artifacts (large, regenerated)
 runs/*/
 
-# Keep the runs directory itself
+# Keep the runs directory itself and curated demo runs for live UI
 !runs/.gitkeep
+!runs/66665725-040/
+!runs/66665725-040/**
+!runs/e9e13f7f-27e/
+!runs/e9e13f7f-27e/**

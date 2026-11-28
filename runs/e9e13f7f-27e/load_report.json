@@ -1,0 +1,16 @@
+{
+  "files": [
+    {
+      "filename": "9789240088740-eng.pdf",
+      "status": "loaded",
+      "pages": 220,
+      "rows": null,
+      "chunks": 1300,
+      "error": null
+    }
+  ],
+  "total_chunks": 1300,
+  "total_files": 1,
+  "loaded_files": 1,
+  "skipped_files": 0
+}

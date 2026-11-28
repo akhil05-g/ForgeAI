@@ -1,0 +1,461 @@
+{
+  "round_num": 2,
+  "total": 14,
+  "passed": 12,
+  "failed": 2,
+  "score": 0.8571,
+  "per_case": [
+    {
+      "case_id": "2a9396d1",
+      "question": "In EdStatsCountry-Series.csv, what is the 'DESCRIPTION' value for CountryCode 'ABW'?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": true,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The 'DESCRIPTION' value for CountryCode 'ABW' is 'Data sources : United Nations World Population Prospects'.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Data sources : United Nations World Population Prospects",
+          "claims": [
+            "The DESCRIPTION value for CountryCode 'ABW' in EdStatsCountry-Series.csv is 'Data sources : United Nations World Population Prospects'"
+          ],
+          "citations": [
+            {
+              "chunk_id": "d356fe97",
+              "span": "Data sources : United Nations World Population Prospects"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "96e99847",
+      "question": "In EdStatsCountry.csv, what is the 'Latest trade data' value for Country Code 'ABW'?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": true,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The evidence states 'Country Code: ABW' has a base year of 2000.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "2012",
+          "claims": [
+            "The 'Latest trade data' value for Country Code 'ABW' (Aruba) in EdStatsCountry.csv is 2012."
+          ],
+          "citations": [
+            {
+              "chunk_id": "1f52ee22",
+              "span": "Latest trade data: 2012"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "48971a2a",
+      "question": "In EdStatsSeries.csv, what is the exact 'License Type' value for Series Code 'BAR.NOED.1519.FE.ZS' and Topic 'Attainment'?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false
+      },
+      "failure_category": "hallucination",
+      "details": "Expected refusal but helper answered.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The License Type for Series Code 'BAR.NOED.1519.FE.ZS' and Topic 'Attainment' is not explicitly stated in the provided evidence.",
+          "claims": [
+            "The evidence does not contain a field named 'License Type' for the specified series code"
+          ],
+          "citations": [
+            {
+              "chunk_id": "d7878e62",
+              "span": "License Type,  | sample_values=BAR.NOED.1519.FE.ZS; Attainment; Barro-Lee: Percentage of female population age 15-19 with no education; Percentage of female population age 15-19 with no education; Robert J. Barro and Jong-Wha Lee: http://www.barrolee.com/;"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "c46f91af",
+      "question": "What does the World Bank define as learning poverty?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the definition of learning poverty as stated in evidence [38c63568].",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Learning poverty means being unable to read and understand a short, age-appropriate text by age 10.",
+          "claims": [
+            "Learning Poverty (LP) is defined as the inability to read and comprehend a short, age-appropriate text at age 10"
+          ],
+          "citations": [
+            {
+              "chunk_id": "38c63568",
+              "span": "Learning Poverty means being unable to read and understand\na short, age-appropriate text by age 10."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.92
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "6288f560",
+      "question": "Which country code corresponds to Aruba in World Bank data?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The evidence states Country Code: ABW corresponds to Aruba.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "ABW",
+          "claims": [
+            "Country Code: ABW for Aruba in World Bank data"
+          ],
+          "citations": [
+            {
+              "chunk_id": "1f52ee22",
+              "span": "Country Code: ABW | Short Name: Aruba | Table Name: Aruba | Long Name: Aruba | 2-alpha code: AW | Currency Unit: Aruban florin | Special Notes: SNA data for 2000-2011 are updated from official government statistics; 1994-1999 from UN databases. Base year has changed from 1995 to 2000."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "b8dc4686",
+      "question": "How does learning poverty affect children's future opportunities?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true
+      },
+      "failure_category": null,
+      "details": "",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "out_of_scope",
+          "explanation": "The evidence provided does not contain specific information about how learning poverty affects children's future opportunities. The EVIDENCE chunks discuss the definition, calculation methods, and some implications of learning poverty but do not explicitly detail its effects on children's future opportunities with verifiable statements that directly answer this question."
+        }
+      }
+    },
+    {
+      "case_id": "54453b11",
+      "question": "What is the country code for Azerbaijan in World Bank data?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer AZE is directly stated in evidence [cb03fd5e].",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "AZE",
+          "claims": [
+            "Country Code: AZE for Azerbaijan in World Bank data"
+          ],
+          "citations": [
+            {
+              "chunk_id": "cb03fd5e",
+              "span": "Country Code: AZE | Short Name: Azerbaijan | Table Name: Azerbaijan | Long Name: Republic of Azerbaijan | 2-alpha code: AZ | Currency Unit: New Azeri manat | Special Notes: April 2012 database update: National accounts historical expenditure series in constant prices were revised in line with State Statistical Committee data that were not previously available. | Region: Europe & Central Asia | Income Group: Upper middle income | WB-2 code: AZ | National accounts base year: 2000 | SNA price valuation: Value added at basic prices (VAB) | Lending category: IBRD | System of National Accounts: Country uses the 1993 System of National Accounts methodology. | Alternative conversion factor: 1992–95 | PPP survey year: 2005 | Balance of Payments Manual in use: IMF Balance of Payments Manual, 6th edi"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "e709bf6a",
+      "question": "Which education indicator measures the percentage of female population age 55-59 with primary schooling?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": true,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately identifies the indicator from the provided evidence.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Barro-Lee: Percentage of female population age 55-59 with primary schooling. Completed Primary",
+          "claims": [
+            "The indicator name for the percentage of female population age 55-59 with primary schooling is 'Barro-Lee: Percentage of female population age 55-59 with primary schooling. Completed Primary'"
+          ],
+          "citations": [
+            {
+              "chunk_id": "1bf6ee2b",
+              "span": "Series Code: BAR.PRM.CMPT.5559.FE.ZS | Topic: Attainment | Indicator Name: Barro-Lee: Percentage of female population age 55-59 with primary schooling. Completed Primary"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "d5b5af1d",
+      "question": "How does the pandemic affect learning poverty in developing countries?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true
+      },
+      "failure_category": null,
+      "details": "",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "out_of_scope",
+          "explanation": "The evidence provided does not contain any information about how the pandemic affects learning poverty in developing countries. The available chunks cover country/regional classifications (EdStatsCountry.csv) and a brief on India's gender gap in learning poverty, but there is no data or discussion of pandemic impacts on learning poverty across developing countries."
+        }
+      }
+    },
+    {
+      "case_id": "74aca56b",
+      "question": "What is the GDP per capita for Cyprus based on World Bank data?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer correctly identifies the relevant World Bank data series for Cyprus GDP per capita.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The GDP per capita for Cyprus based on World Bank data includes multiple indicators: NY.GDP.PCAP.CD, NY.GDP.PCAP.KD, and NY.GDP.PCAP.PP.KD (all in USD) as defined by the EdStatsCountry-Series.csv file.",
+          "claims": [
+            "World Bank provides GDP per capita metrics for Cyprus",
+            "The specific SeriesCodes for Cyprus GDP per capita are NY.GDP.PCAP.CD, NY.GDP.PCAP.KD, and NY.GDP.PCAP.PP.KD"
+          ],
+          "citations": [
+            {
+              "chunk_id": "5bee16a7",
+              "span": "Data are for areas under the effective control of the Government of the Republic of Cyprus."
+            },
+            {
+              "chunk_id": "03a23dc0",
+              "span": "Data are for areas under the effective control of the Government of the Republic of Cyprus."
+            },
+            {
+              "chunk_id": "8f2c5a74",
+              "span": "Data are for areas under the effective control of the Government of the Republic of Cyprus."
+            },
+            {
+              "chunk_id": "f31bfd28",
+              "span": "Data are for areas under the effective control of the Government of the Republic of Cyprus."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.95
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "9abcd8fc",
+      "question": "Which country's education data includes the indicator for average years of secondary schooling among 15-19 year olds?",
+      "passed": false,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": false,
+        "citations_valid": false,
+        "facts_present": false,
+        "judge_pass": false,
+        "judge_grounded": true
+      },
+      "failure_category": "wrong_refusal",
+      "details": "Helper wrongly refused an answerable question.",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "no_evidence",
+          "explanation": "The evidence provided does not contain country-specific information for any education indicator. The EdStatsSeries.csv file lists series codes and their definitions but does not include country-level data or which countries are covered by each indicator."
+        }
+      }
+    },
+    {
+      "case_id": "f561b8c9",
+      "question": "Which country has a GDP per capita data series in World Bank EdStats that includes the note about government control?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The evidence states that the GDP per capita data series for Cyprus (CYP) includes the note about government control.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Cyprus (CYP)",
+          "claims": [
+            "The World Bank EdStats data for Cyprus includes GDP per capita series with notes about government control."
+          ],
+          "citations": [
+            {
+              "chunk_id": "5bee16a7",
+              "span": "Data are for areas under the effective control of the Government of the Republic of Cyprus."
+            },
+            {
+              "chunk_id": "03a23dc0",
+              "span": "Data are for areas under the effective control of the Government of the Republic of Cyprus."
+            },
+            {
+              "chunk_id": "8f2c5a74",
+              "span": "Data are for areas under the effective control of the Government of the Republic of Cyprus."
+            },
+            {
+              "chunk_id": "f31bfd28",
+              "span": "Data are for areas under the effective control of the Government of the Republic of Cyprus."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.95
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "b384beb8",
+      "question": "How does the DHS data measure out-of-school children for primary education?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the definition of 'Proportion of out-of-school. Primary' as stated in evidence [81cbae5d].",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The DHS data measures out-of-school children for primary education as the proportion of children in the official primary school age range who are not attending primary or secondary education, expressed as a percentage of children of that age range. Children in the official primary-age range who attend pre-primary education are considered out-of-school.",
+          "claims": [
+            "DHS data measures out-of-school children for primary education",
+            "The proportion is calculated as a percentage of children in the official primary school age range"
+          ],
+          "citations": [
+            {
+              "chunk_id": "81cbae5d",
+              "span": "Proportion of out-of-school. Primary is the number of children in the official primary school age range who are not attending primary or secondary education, expressed as a percentage of children of the official primary school age range."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.95
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "f25ed8d4",
+      "question": "What does EdStatsCountry-Series.csv state about: CountryCode: AUS | SeriesCode: SP.POP.1564.TO.ZS | DESCRIPTION: Including Other?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": true,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the provided evidence regarding CountryCode: AUS and its associated description.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The description for CountryCode: AUS with SeriesCode SP.POP.1564.TO.ZS states that it includes Other Territories comprising Jervis Bay Territory, Christmas Island and the Cocos (Keeling) Islands.",
+          "claims": [
+            "CountryCode: AUS",
+            "SeriesCode: SP.POP.1564.TO.ZS",
+            "Description: Including Other Territories comprising Jervis Bay Territory, Christmas Island and the Cocos (Keeling) Islands"
+          ],
+          "citations": [
+            {
+              "chunk_id": "05519d33",
+              "span": "Including Other Territories comprising Jervis Bay Territory, Christmas Island and the Cocos (Keeling) Islands."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    }
+  ],
+  "by_category": {
+    "hallucination": 1,
+    "wrong_refusal": 1
+  }
+}

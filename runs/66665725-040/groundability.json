@@ -1,0 +1,40 @@
+{
+  "topics": [
+    {
+      "topic": "Learning poverty causes",
+      "status": "partially_supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "imilar levels of learning poverty, and  can indicate the amount of effort required (Figure 12a) to tackle the challenge,",
+        "rty gaps might  have very different levels of learning poverty inequality  among the learning-poor, as measured by the l",
+        "- Saharan  Africa 0% 5% 10% 15% 20% 25% 0% 10% 20% 30% Learning Poverty Severity Learning Poverty Gap"
+      ],
+      "rationale": "The retrieved passages discuss learning poverty metrics and regional variations but do not directly address causes of learning poverty; however, the large CSV dataset covers education statistics which may provide context for related indicators."
+    },
+    {
+      "topic": "Country-level education indicators",
+      "status": "partially_supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "tional community committed to define intermediate benchmarks on selected SDG 4  indicators. The process, which began in ",
+        "52   Better indicators are needed to fight learning poverty  Education systems often have multiple goals, such as improv",
+        "-school children are assumed to be below the minimum proficiency level in reading. This dimension  is linked to SDG 4.1."
+      ],
+      "rationale": "The retrieved passages discuss learning poverty and SDG 4 indicators, which are related to education metrics at a country level. The CSV dataset (EdStatsSeries.csv) covers educational statistics with multiple indicators but does not directly cover the specific topic of 'country-level education indicators' as it is more general."
+    },
+    {
+      "topic": "Data methodology notes",
+      "status": "partially_supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "Country Code: NGA | Short Name: Nigeria | Table Name: Nigeria | Long Name: Federal Republic of Nigeria | 2-alpha code: N",
+        "Country Code: PLW | Short Name: Palau | Table Name: Palau | Long Name: Republic of Palau | 2-alpha code: PW | Currency U",
+        "Country Code: HTI | Short Name: Haiti | Table Name: Haiti | Long Name: Republic of Haiti | 2-alpha code: HT | Currency U"
+      ],
+      "rationale": "The retrieved passages include specific country-level 'Special Notes' fields that describe data revision timelines and fiscal year reporting periods, which are relevant to understanding the methodology behind national accounts data collection."
+    }
+  ],
+  "hard_flag": false,
+  "flag_reason": "",
+  "summary": "Checked 3 topic(s): 0 supported, 3 partially supported, 0 unsupported."
+}

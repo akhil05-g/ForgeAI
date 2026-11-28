@@ -1,0 +1,47 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+dist/
+build/
+*.egg
+.pytest_cache/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Environment & Secrets
+.env
+.env.*
+.streamlit/secrets.toml
+
+# Logs & temp files
+*.log
+*.tmp
+
+# Large input datasets (e.g. 326 MB EdStatsData.csv exceeds GitHub 100 MB limit)
+docs/
+
+# Local reference docs / assignment PDFs
+ForgeAI_Implementation_Blueprint_v2.md
+OceanAI_Jr_GenAI_Engineer_Campus_Recruitment_Assignment.pdf
+Prompt engineering_-.pdf
+
+# Run artifacts (large, regenerated)
+runs/*/
+
+# Keep the runs directory itself
+!runs/.gitkeep

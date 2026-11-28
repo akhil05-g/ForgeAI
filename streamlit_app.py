@@ -144,48 +144,99 @@ def _render_report_view(report: RunReport, run_dir: Path) -> None:
         )
 
 
-# ── Sidebar: Ollama Connection ───────────────────────────────
+# ── Sidebar: LLM Backend Configuration ───────────────────────
+def _get_secret(name: str) -> str:
+    try:
+        return str(st.secrets.get(name, "")).strip()
+    except Exception:
+        return ""
+
+
 with st.sidebar:
     st.title("🛠️ ForgeAI")
     st.caption("The Agent Factory That Refuses To Bluff")
 
-    ollama_host = st.text_input(
-        "Ollama Host URL",
-        value=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
-        help="Local Ollama URL or Colab Cloudflare tunnel URL (e.g. https://xxx.trycloudflare.com).",
-    ).strip()
-    if ollama_host:
-        os.environ["OLLAMA_HOST"] = ollama_host
+    secret_gemini = _get_secret("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY", "").strip()
+    default_idx = 0 if secret_gemini else 1
+    provider = st.radio(
+        "LLM Backend",
+        ["Gemini API (Cloud / Live)", "Ollama (Local / Colab Tunnel)"],
+        index=default_idx,
+    )
 
-    factory_model = st.text_input(
-        "Factory / Agent Model",
-        value=os.environ.get("FORGEAI_MODEL", "qwen3:4b"),
-    ).strip()
-    if factory_model:
-        os.environ["FORGEAI_MODEL"] = factory_model
+    if provider.startswith("Gemini"):
+        os.environ["FORGEAI_PROVIDER"] = "gemini"
+        gemini_key = st.text_input(
+            "Gemini API Key",
+            value=secret_gemini,
+            type="password",
+            help="Stored in Streamlit Secrets (GEMINI_API_KEY) for deployed apps, or paste here.",
+        ).strip()
+        if gemini_key:
+            os.environ["GEMINI_API_KEY"] = gemini_key
 
-    judge_model = st.text_input(
-        "Judge Model",
-        value=os.environ.get("FORGEAI_JUDGE_MODEL", "gemma3:4b"),
-    ).strip()
-    if judge_model:
-        os.environ["FORGEAI_JUDGE_MODEL"] = judge_model
+        factory_model = st.text_input(
+            "Factory / Agent Model",
+            value=os.environ.get("FORGEAI_MODEL", "gemini-3.8-flash"),
+        ).strip()
+        judge_model = st.text_input(
+            "Judge Model",
+            value=os.environ.get("FORGEAI_JUDGE_MODEL", "gemma-4-26b-a4b-it"),
+        ).strip()
+        os.environ["FORGEAI_MODEL"] = factory_model or "gemini-3.8-flash"
+        os.environ["FORGEAI_JUDGE_MODEL"] = judge_model or "gemma-4-26b-a4b-it"
 
-    if st.button("Check Ollama Connection"):
-        try:
-            r = requests.get(f"{ollama_host.rstrip('/')}/api/tags", timeout=8)
-            if r.status_code == 200:
-                models = [m.get("name") for m in r.json().get("models", [])]
-                st.success(f"Connected! Models: {', '.join(models) or 'none'}")
+        if st.button("Check Gemini Connection"):
+            if not gemini_key:
+                st.error("Please enter a Gemini API Key.")
             else:
-                st.error(f"HTTP {r.status_code}: {r.text[:150]}")
-        except Exception as exc:
-            st.error(f"Connection failed: {exc}")
+                try:
+                    r = requests.get(
+                        f"https://generativelanguage.googleapis.com/v1beta/models?key={gemini_key}",
+                        timeout=8,
+                    )
+                    if r.status_code == 200:
+                        st.success("Connected to Gemini API!")
+                    else:
+                        st.error(f"HTTP {r.status_code}: {r.text[:150]}")
+                except Exception as exc:
+                    st.error(f"Connection failed: {exc}")
+    else:
+        os.environ["FORGEAI_PROVIDER"] = "ollama"
+        ollama_host = st.text_input(
+            "Ollama Host URL",
+            value=os.environ.get("OLLAMA_HOST", "http://localhost:11434"),
+            help="Local Ollama URL or Colab Cloudflare tunnel URL (e.g. https://xxx.trycloudflare.com).",
+        ).strip()
+        if ollama_host:
+            os.environ["OLLAMA_HOST"] = ollama_host
+
+        factory_model = st.text_input(
+            "Factory / Agent Model",
+            value=os.environ.get("FORGEAI_MODEL", "qwen3:4b"),
+        ).strip()
+        judge_model = st.text_input(
+            "Judge Model",
+            value=os.environ.get("FORGEAI_JUDGE_MODEL", "gemma3:4b"),
+        ).strip()
+        os.environ["FORGEAI_MODEL"] = factory_model or "qwen3:4b"
+        os.environ["FORGEAI_JUDGE_MODEL"] = judge_model or "gemma3:4b"
+
+        if st.button("Check Ollama Connection"):
+            try:
+                r = requests.get(f"{ollama_host.rstrip('/')}/api/tags", timeout=8)
+                if r.status_code == 200:
+                    models = [m.get("name") for m in r.json().get("models", [])]
+                    st.success(f"Connected! Models: {', '.join(models) or 'none'}")
+                else:
+                    st.error(f"HTTP {r.status_code}: {r.text[:150]}")
+            except Exception as exc:
+                st.error(f"Connection failed: {exc}")
 
     st.divider()
     st.markdown(
         "**Note:** Inspecting saved runs works offline. "
-        "Building new agents or chatting requires an active Ollama endpoint."
+        "Building new agents or chatting uses the selected LLM backend."
     )
 
 

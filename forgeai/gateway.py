@@ -16,6 +16,25 @@ import requests
 DEFAULT_OLLAMA_HOST = "http://localhost:11434"
 DEFAULT_MODEL = "qwen3:4b"
 DEFAULT_JUDGE_MODEL = "gemma3:4b"
+DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_GEMINI_JUDGE_MODEL = "gemma-4-26b-a4b-it"
+
+
+def get_gemini_api_key() -> str:
+    return (
+        os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY") or ""
+    ).strip()
+
+
+def _use_gemini(model: Optional[str] = None) -> bool:
+    provider = os.environ.get("FORGEAI_PROVIDER", "").strip().lower()
+    if provider == "ollama":
+        return False
+    if provider == "gemini":
+        return True
+    if model and (model.startswith("gemini") or model.startswith("gemma-4")):
+        return True
+    return bool(get_gemini_api_key())
 
 
 def get_ollama_host() -> str:
@@ -23,11 +42,17 @@ def get_ollama_host() -> str:
 
 
 def get_default_model() -> str:
-    return os.environ.get("FORGEAI_MODEL", DEFAULT_MODEL)
+    env_model = os.environ.get("FORGEAI_MODEL", "").strip()
+    if env_model:
+        return env_model
+    return DEFAULT_GEMINI_MODEL if _use_gemini() else DEFAULT_MODEL
 
 
 def get_judge_model() -> str:
-    return os.environ.get("FORGEAI_JUDGE_MODEL", DEFAULT_JUDGE_MODEL)
+    env_model = os.environ.get("FORGEAI_JUDGE_MODEL", "").strip()
+    if env_model:
+        return env_model
+    return DEFAULT_GEMINI_JUDGE_MODEL if _use_gemini() else DEFAULT_JUDGE_MODEL
 
 
 def get_default_timeout() -> int:
@@ -77,6 +102,87 @@ def _extract_json_fallback(text: str) -> Optional[dict]:
     return None
 
 
+def _call_gemini(
+    prompt: str,
+    system: str,
+    target_model: str,
+    temperature: float,
+    json_mode: bool,
+    effective_timeout: int,
+) -> str:
+    """Call Google Gemini REST API (generativelanguage.googleapis.com)."""
+    api_key = get_gemini_api_key()
+    if not api_key:
+        raise RuntimeError(
+            "GEMINI_API_KEY is not set. Set GEMINI_API_KEY or switch FORGEAI_PROVIDER=ollama."
+        )
+
+    model_id = target_model.removeprefix("models/")
+    candidates_to_try = [model_id]
+    if model_id == DEFAULT_GEMINI_MODEL:
+        candidates_to_try.extend(["gemini-3.5-flash", "gemini-2.5-flash-lite"])
+
+    resp = None
+    used_model = model_id
+    for idx, cand_model in enumerate(candidates_to_try):
+        used_model = cand_model
+        url = (
+            f"https://generativelanguage.googleapis.com/v1beta/models/"
+            f"{cand_model}:generateContent?key={api_key}"
+        )
+
+        gen_config: dict = {
+            "temperature": temperature,
+            "maxOutputTokens": 2048,
+        }
+        if json_mode and "gemma" not in cand_model.lower():
+            gen_config["responseMimeType"] = "application/json"
+
+        payload: dict = {
+            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "generationConfig": gen_config,
+        }
+        if system:
+            payload["systemInstruction"] = {"parts": [{"text": system}]}
+
+        try:
+            resp = requests.post(url, json=payload, timeout=effective_timeout)
+        except requests.ConnectionError as exc:
+            print(f"[GATEWAY] provider=gemini model={cand_model} status=connection_error", file=sys.stderr)
+            raise ConnectionError(f"Cannot connect to Gemini API: {exc}") from exc
+        except requests.Timeout as exc:
+            print(f"[GATEWAY] provider=gemini model={cand_model} status=timeout", file=sys.stderr)
+            raise TimeoutError(f"Gemini request timed out after {effective_timeout}s") from exc
+        except requests.RequestException as exc:
+            print(f"[GATEWAY] provider=gemini model={cand_model} status=request_error", file=sys.stderr)
+            raise RuntimeError(f"Gemini request failed: {exc}") from exc
+
+        if resp.status_code in (429, 503) and idx < len(candidates_to_try) - 1:
+            print(f"[GATEWAY] provider=gemini model={cand_model} status=http_{resp.status_code} retrying_fallback", file=sys.stderr)
+            continue
+        break
+
+    assert resp is not None
+    if resp.status_code >= 400:
+        print(f"[GATEWAY] provider=gemini model={used_model} status=http_{resp.status_code}", file=sys.stderr)
+        raise RuntimeError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:300]}")
+
+    data = resp.json()
+    candidates = data.get("candidates") or []
+    if not candidates:
+        raise RuntimeError(f"Gemini returned no candidates: {str(data)[:200]}")
+
+    parts = candidates[0].get("content", {}).get("parts") or []
+    text = "".join(p.get("text", "") for p in parts if isinstance(p, dict))
+    usage = data.get("usageMetadata") or {}
+    total_tokens = usage.get("totalTokenCount", 0) or 0
+    print(
+        f"[GATEWAY] provider=gemini model={used_model} tokens={total_tokens} status=ok",
+        file=sys.stderr,
+    )
+    return _strip_think_tags(text)
+
+
 def call_llm(
     prompt: str,
     system: str = "",
@@ -85,9 +191,22 @@ def call_llm(
     json_mode: bool = False,
     timeout: Optional[int] = None,
 ) -> str:
-    """Call Ollama chat API. Returns the assistant's response text."""
+    """Call configured LLM backend (Gemini API or Ollama). Returns assistant text."""
     target_model = model or get_default_model()
     effective_timeout = timeout if timeout is not None else get_default_timeout()
+
+    if _use_gemini(target_model):
+        if ":" in target_model and not target_model.startswith(("gemini", "gemma-4")):
+            target_model = DEFAULT_GEMINI_MODEL
+        return _call_gemini(
+            prompt=prompt,
+            system=system,
+            target_model=target_model,
+            temperature=temperature,
+            json_mode=json_mode,
+            effective_timeout=effective_timeout,
+        )
+
     host = get_ollama_host()
     url = f"{host}/api/chat"
 

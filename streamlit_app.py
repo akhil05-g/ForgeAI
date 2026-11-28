@@ -6,8 +6,11 @@ Wraps the existing forgeai package directly:
 3. Inspect saved run reports, scorecards, holdout scores, and optimization diaries.
 """
 
+import contextlib
+import io
 import json
 import os
+import sys
 import tempfile
 from pathlib import Path
 from typing import List, Optional
@@ -23,9 +26,34 @@ RUNS_DIR = Path("runs")
 
 st.set_page_config(
     page_title="ForgeAI — Agent Factory",
-    page_icon="🛠️",
     layout="wide",
 )
+
+
+class _StatusLogStream(io.TextIOBase):
+    """Forwards [PIPELINE] / [GATEWAY] stderr lines into a Streamlit status box."""
+
+    def __init__(self, status_box, orig_stderr):
+        self.status_box = status_box
+        self.orig_stderr = orig_stderr
+        self._buf = ""
+
+    def write(self, s: str) -> int:
+        if self.orig_stderr:
+            self.orig_stderr.write(s)
+        self._buf += s
+        while "\n" in self._buf:
+            line, self._buf = self._buf.split("\n", 1)
+            clean = line.strip()
+            if clean:
+                if clean.startswith("[PIPELINE]"):
+                    self.status_box.update(label=clean.replace("[PIPELINE] ", ""))
+                self.status_box.text(clean)
+        return len(s)
+
+    def flush(self) -> None:
+        if self.orig_stderr:
+            self.orig_stderr.flush()
 
 
 def _list_run_dirs() -> List[Path]:
@@ -120,10 +148,10 @@ def _render_report_view(report: RunReport, run_dir: Path) -> None:
             )
             if report.patches:
                 for p in report.patches:
-                    badge = "✅" if p.accepted else "⏭️"
+                    badge = "[Accepted]" if p.accepted else "[Skipped]"
                     st.write(
-                        f"{badge} **Round {p.round_num}** (`{p.patch_type}` | `{p.failure_category}`): "
-                        f"{p.patch_description} ({p.score_before * 100:.1f}% → {p.score_after * 100:.1f}%)"
+                        f"**{badge} Round {p.round_num}** (`{p.patch_type}` | `{p.failure_category}`): "
+                        f"{p.patch_description} ({p.score_before * 100:.1f}% -> {p.score_after * 100:.1f}%)"
                     )
 
     if report.unresolved_failures:
@@ -153,7 +181,7 @@ def _get_secret(name: str) -> str:
 
 
 with st.sidebar:
-    st.title("🛠️ ForgeAI")
+    st.title("ForgeAI")
     st.caption("The Agent Factory That Refuses To Bluff")
 
     secret_gemini = _get_secret("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY", "").strip()
@@ -163,6 +191,15 @@ with st.sidebar:
         ["Gemini API (Cloud / Live)", "Ollama (Local / Colab Tunnel)"],
         index=default_idx,
     )
+
+    if st.session_state.get("last_provider") != provider:
+        st.session_state["last_provider"] = provider
+        if provider.startswith("Gemini"):
+            st.session_state["cfg_factory_model"] = "gemini-3.8-flash"
+            st.session_state["cfg_judge_model"] = "gemma-4-26b-a4b-it"
+        else:
+            st.session_state["cfg_factory_model"] = "qwen3:4b"
+            st.session_state["cfg_judge_model"] = "gemma3:4b"
 
     if provider.startswith("Gemini"):
         os.environ["FORGEAI_PROVIDER"] = "gemini"
@@ -175,14 +212,8 @@ with st.sidebar:
         if gemini_key:
             os.environ["GEMINI_API_KEY"] = gemini_key
 
-        factory_model = st.text_input(
-            "Factory / Agent Model",
-            value=os.environ.get("FORGEAI_MODEL", "gemini-3.8-flash"),
-        ).strip()
-        judge_model = st.text_input(
-            "Judge Model",
-            value=os.environ.get("FORGEAI_JUDGE_MODEL", "gemma-4-26b-a4b-it"),
-        ).strip()
+        factory_model = st.text_input("Factory / Agent Model", key="cfg_factory_model").strip()
+        judge_model = st.text_input("Judge Model", key="cfg_judge_model").strip()
         os.environ["FORGEAI_MODEL"] = factory_model or "gemini-3.8-flash"
         os.environ["FORGEAI_JUDGE_MODEL"] = judge_model or "gemma-4-26b-a4b-it"
 
@@ -196,7 +227,7 @@ with st.sidebar:
                         timeout=8,
                     )
                     if r.status_code == 200:
-                        st.success("Connected to Gemini API!")
+                        st.success("Connected to Gemini API.")
                     else:
                         st.error(f"HTTP {r.status_code}: {r.text[:150]}")
                 except Exception as exc:
@@ -211,14 +242,8 @@ with st.sidebar:
         if ollama_host:
             os.environ["OLLAMA_HOST"] = ollama_host
 
-        factory_model = st.text_input(
-            "Factory / Agent Model",
-            value=os.environ.get("FORGEAI_MODEL", "qwen3:4b"),
-        ).strip()
-        judge_model = st.text_input(
-            "Judge Model",
-            value=os.environ.get("FORGEAI_JUDGE_MODEL", "gemma3:4b"),
-        ).strip()
+        factory_model = st.text_input("Factory / Agent Model", key="cfg_factory_model").strip()
+        judge_model = st.text_input("Judge Model", key="cfg_judge_model").strip()
         os.environ["FORGEAI_MODEL"] = factory_model or "qwen3:4b"
         os.environ["FORGEAI_JUDGE_MODEL"] = judge_model or "gemma3:4b"
 
@@ -227,7 +252,7 @@ with st.sidebar:
                 r = requests.get(f"{ollama_host.rstrip('/')}/api/tags", timeout=8)
                 if r.status_code == 200:
                     models = [m.get("name") for m in r.json().get("models", [])]
-                    st.success(f"Connected! Models: {', '.join(models) or 'none'}")
+                    st.success(f"Connected. Models: {', '.join(models) or 'none'}")
                 else:
                     st.error(f"HTTP {r.status_code}: {r.text[:150]}")
             except Exception as exc:
@@ -242,7 +267,7 @@ with st.sidebar:
 
 # ── Main Tabs ────────────────────────────────────────────────
 tab_build, tab_chat, tab_runs = st.tabs(
-    ["🏗️ Build Agent", "💬 Chat with Agent", "📊 Inspect Run Reports"]
+    ["Build Agent", "Chat with Agent", "Inspect Run Reports"]
 )
 
 with tab_build:
@@ -274,7 +299,7 @@ with tab_build:
 
     max_rounds = st.slider("Max Doctor optimization rounds", min_value=0, max_value=3, value=2)
 
-    if st.button("🚀 Build & Evaluate Agent", type="primary"):
+    if st.button("Build & Evaluate Agent", type="primary"):
         if not brief_text.strip():
             st.error("Please enter an agent brief.")
         elif source_mode == "Upload files" and not uploaded_files:
@@ -282,26 +307,40 @@ with tab_build:
         elif source_mode == "Local folder path" and not local_dir.strip():
             st.error("Please enter a valid folder path.")
         else:
-            with st.spinner("Running ForgeAI pipeline (S0 → S8)... This may take a few minutes."):
-                if source_mode == "Upload files" and uploaded_files:
-                    with tempfile.TemporaryDirectory() as tmpdir:
-                        for uf in uploaded_files:
-                            (Path(tmpdir) / uf.name).write_bytes(uf.getvalue())
+            with st.status("Running ForgeAI pipeline (S0 -> S8)...", expanded=True) as status_box:
+                tee = _StatusLogStream(status_box, sys.stderr)
+                with contextlib.redirect_stderr(tee):
+                    if source_mode == "Upload files" and uploaded_files:
+                        with tempfile.TemporaryDirectory() as tmpdir:
+                            for uf in uploaded_files:
+                                (Path(tmpdir) / uf.name).write_bytes(uf.getvalue())
+                            report, run_dir = pipeline.run_pipeline(
+                                brief_text=brief_text.strip(),
+                                doc_dir=tmpdir,
+                                mode="auto",
+                                max_rounds=max_rounds,
+                            )
+                    else:
                         report, run_dir = pipeline.run_pipeline(
                             brief_text=brief_text.strip(),
-                            doc_dir=tmpdir,
+                            doc_dir=local_dir.strip(),
                             mode="auto",
                             max_rounds=max_rounds,
                         )
-                else:
-                    report, run_dir = pipeline.run_pipeline(
-                        brief_text=brief_text.strip(),
-                        doc_dir=local_dir.strip(),
-                        mode="auto",
-                        max_rounds=max_rounds,
-                    )
-            st.success(f"Run complete: `{run_dir}`")
-            _render_report_view(report, Path(run_dir))
+                status_box.update(
+                    label=f"Run complete: {Path(run_dir).name} ({report.exit_reason or 'OK'})",
+                    state="complete",
+                    expanded=False,
+                )
+            st.session_state["last_build_report"] = report
+            st.session_state["last_build_dir"] = str(run_dir)
+
+    if "last_build_report" in st.session_state:
+        st.success(f"Run complete: `{st.session_state['last_build_dir']}`")
+        _render_report_view(
+            st.session_state["last_build_report"],
+            Path(st.session_state["last_build_dir"]),
+        )
 
 with tab_chat:
     st.subheader("Chat with a Generated Agent")

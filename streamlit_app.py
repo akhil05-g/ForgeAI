@@ -184,8 +184,10 @@ with st.sidebar:
     st.title("ForgeAI")
     st.caption("The Agent Factory That Refuses To Bluff")
 
-    secret_gemini = _get_secret("GEMINI_API_KEY") or os.environ.get("GEMINI_API_KEY", "").strip()
-    default_idx = 0 if secret_gemini else 1
+    server_gemini = _get_secret("GEMINI_API_KEY")
+    env_gemini = os.environ.get("GEMINI_API_KEY", "").strip()
+    has_default_gemini = bool(server_gemini or env_gemini)
+    default_idx = 0 if has_default_gemini else 1
     provider = st.radio(
         "LLM Backend",
         ["Gemini API (Cloud / Live)", "Ollama (Local / Colab Tunnel)"],
@@ -203,18 +205,22 @@ with st.sidebar:
 
     if provider.startswith("Gemini"):
         os.environ["FORGEAI_PROVIDER"] = "gemini"
-        gemini_key = st.text_input(
-            "Gemini API Key",
-            value=secret_gemini,
+        user_gemini_key = st.text_input(
+            "Gemini API Key (optional override)",
+            value="",
+            placeholder="Using server Secret (hidden) — or paste your own key" if server_gemini else "Paste your Gemini API key",
             type="password",
-            help="Stored in Streamlit Secrets (GEMINI_API_KEY) for deployed apps, or paste here.",
+            help="Server secret stays hidden on the backend and is never sent to the browser.",
         ).strip()
+        gemini_key = user_gemini_key or server_gemini or env_gemini
         if gemini_key:
             os.environ["GEMINI_API_KEY"] = gemini_key
+        if server_gemini and not user_gemini_key:
+            st.caption("Server API key loaded from Secrets (hidden).")
 
         factory_model = st.text_input("Factory / Agent Model", key="cfg_factory_model").strip()
         judge_model = st.text_input("Judge Model", key="cfg_judge_model").strip()
-        os.environ["FORGEAI_MODEL"] = factory_model or "gemini-3.8-flash"
+        os.environ["FORGEAI_MODEL"] = factory_model or "gemini-2.5-flash"
         os.environ["FORGEAI_JUDGE_MODEL"] = judge_model or "gemma-4-26b-a4b-it"
 
         if st.button("Check Gemini Connection"):

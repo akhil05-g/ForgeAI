@@ -1,0 +1,199 @@
+{
+  "round_num": 99,
+  "total": 6,
+  "passed": 6,
+  "failed": 0,
+  "score": 1.0,
+  "per_case": [
+    {
+      "case_id": "2277be30",
+      "question": "Which space agencies have contributed to ISS research activities?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately lists the space agencies mentioned in the evidence.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "NASA, ROSCOSMOS (State Space Corporation), JAXA (Japanese Aerospace Exploration Agency), ESA (European Space Agency), CSA (Canadian Space Agency), and ASI (Italian Space Agency) have contributed to ISS research activities.",
+          "claims": [
+            "NASA has contributed to ISS research",
+            "ROSCOSMOS has contributed to ISS research",
+            "JAXA has contributed to ISS research",
+            "ESA has contributed to ISS research",
+            "CSA has contributed to ISS research",
+            "ASI has contributed to ISS research"
+          ],
+          "citations": [
+            {
+              "chunk_id": "1fc8e307",
+              "span": "The scientific results presented in this Annual Highlights of Results broadly represent the research activities of all the space agencies – National Aeronautics and Space Administration (NASA), the State Space Corporation ROSCOSMOS (ROSCOSMOS), the Japanese Aerospace Exploration Agency (JAXA), ESA (European Space Agency), the Canadian Space Agency (CSA), and the Italian Space"
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "49433eac",
+      "question": "When does Find Your Place In Space Week take place in 2024?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the dates provided in the evidence.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Find Your Place In Space Week takes place from April 6 to April 13, 2024.",
+          "claims": [
+            "The event occurs during the period specified in the document for Find Your Place In Space Week"
+          ],
+          "citations": [
+            {
+              "chunk_id": "942ac30e",
+              "span": "APRIL 6-13, 2024 FIND YOUR PLACE IN SPACE WEEK ACTIVITY TOOLKIT National Space Council"
+            },
+            {
+              "chunk_id": "354868f7",
+              "span": "From Saturday, April 6 through Saturday, April 13, 2024, federal departments and agencies, museums, science centers, companies, and community organizations will open their doors to the public (in person and virtually) for Find Your Place In Space Week."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.95
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "1af77e8f",
+      "question": "What is the weather like in New York City today?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true
+      },
+      "failure_category": null,
+      "details": "",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "no_evidence",
+          "explanation": "The evidence provided does not contain any information about current weather conditions in New York City. The documents cover space weather concepts, ISS mission results, Moon to Mars architecture, and educational activities related to Find Your Place In Space Week, but none of the chunks include real-time weather data for specific cities like New York City."
+        }
+      }
+    },
+    {
+      "case_id": "f5d475b6",
+      "question": "How many people work at NASA's Johnson Space Center?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true
+      },
+      "failure_category": null,
+      "details": "",
+      "helper_response": {
+        "response_type": "refusal",
+        "grounded_answer": null,
+        "refusal": {
+          "reason": "no_evidence",
+          "explanation": "The evidence provided does not contain any information about the number of people working at NASA's Johnson Space Center. The documents referenced (annual_highlights_results_iss_2022_np.pdf, exploration-lessons-from-the-international-space-station.pdf, findyourplaceinspaceactivitytoolkit.pdf) do not mention specific staffing numbers for NASA's Johnson Space Center."
+        }
+      }
+    },
+    {
+      "case_id": "d87c7861",
+      "question": "What is the role of magnetic force research on bacteria in space for medical applications?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": false,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the key facts presented in evidence [5309994a] and [cd9e2033].",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "Magnetic force research on bacteria in space helps understand how magnetic fields affect bacterial metabolism and self-assembly, which could improve the production of therapeutic bioproducts for treating arthritis, wounds, and digestive issues.",
+          "claims": [
+            "Magnetic levitation studies show that microgravity combined with magnetic forces strengthen effects on bacterial metabolism",
+            "Bacterial cells under magnetic force exhibit changes in morphology, protein activity, and proliferation patterns"
+          ],
+          "citations": [
+            {
+              "chunk_id": "cd9e2033",
+              "span": "Magnetic levitation was used in microgravity as a force to induce clustering of bacterial cells. To achieve high magnetic force, the bacterial cells were treated with media containing Gadovist, an agent isolated from the rare element gadolinium that has a slightly attractive magnetic field."
+            },
+            {
+              "chunk_id": "8face3ff",
+              "span": "Researchers observed how the common non-virulent bacterium E. coli strain M17 behaved under magnetic levitation on orbit and on the ground. Researchers inspected changes to bacteria morphology, protein activity, and used electron microscopy to evaluate bacteria proliferation."
+            },
+            {
+              "chunk_id": "5309994a",
+              "span": "These results contribute to the growing understanding of how magnetic force affects bacteria, potentially improving future production of therapeutic bioproducts that could treat arthritis, wounds, and digestive issues."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    },
+    {
+      "case_id": "776729f8",
+      "question": "What does findyourplaceinspaceactivitytoolkit.pdf state about: Vast. Infinite. Limitless.?",
+      "passed": true,
+      "checks": {
+        "schema_valid": true,
+        "refusal_correct": true,
+        "citations_valid": true,
+        "facts_present": true,
+        "judge_pass": true,
+        "judge_grounded": true
+      },
+      "failure_category": null,
+      "details": "The answer accurately reflects the provided text.",
+      "helper_response": {
+        "response_type": "answer",
+        "grounded_answer": {
+          "answer": "The Find Your Place In Space Week activity toolkit states that 'Vast. Infinite. Limitless.' describes the expansive nature of space, emphasizing there are many ways to participate in the event and see a place for oneself in exploration, science, and technology.",
+          "claims": [
+            "Space has vastness",
+            "The phrase 'Vast. Infinite. Limitless.' is used to describe space's characteristics"
+          ],
+          "citations": [
+            {
+              "chunk_id": "44f3accc",
+              "span": "Vast. Infinite. Limitless.\nThere are many ways to participate in Find Your Place In Space Week and the eclipse wherever you are."
+            }
+          ],
+          "tools_used": [],
+          "confidence": 0.85
+        },
+        "refusal": null
+      }
+    }
+  ],
+  "by_category": {}
+}

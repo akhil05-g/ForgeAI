@@ -195,7 +195,7 @@ with st.sidebar:
     if st.session_state.get("last_provider") != provider:
         st.session_state["last_provider"] = provider
         if provider.startswith("Gemini"):
-            st.session_state["cfg_factory_model"] = "gemini-3.8-flash"
+            st.session_state["cfg_factory_model"] = "gemini-2.5-flash"
             st.session_state["cfg_judge_model"] = "gemma-4-26b-a4b-it"
         else:
             st.session_state["cfg_factory_model"] = "qwen3:4b"

@@ -1,0 +1,51 @@
+{
+  "topics": [
+    {
+      "topic": "NASA International Space Station (ISS) mission results",
+      "status": "supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "i Annual Highlights of Results from the International Space Station Oct. 1, 2021 - Sept. 30, 2022 A product of the Inter",
+        "Weiss Ana Guzman Video Editor Nicole Rose INTERNATIONAL SPACE STATION",
+        "[LINKING SPACE STATION BENEFITS] discovery. This year’s Annual Highlights of  Results from the International Space Stati"
+      ],
+      "rationale": "The retrieved passages explicitly reference the 'Annual Highlights of Results from the International Space Station' report, which directly covers NASA ISS mission results as indicated by the title and context."
+    },
+    {
+      "topic": "Space station demonstrations for Earth and space applications",
+      "status": "supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "[2023 Moon to] demonstrations aboard the space station  have advanced state-of-the-art applications  with benefits both ",
+        "new  information about Earth’s changing climate,  while space science instruments on the orbiting  laboratory have advan",
+        "and human health mitigations needed for  deep space exploration through a series of “fly-off” plans.  These plans ensure"
+      ],
+      "rationale": "The retrieved passages explicitly mention demonstrations aboard the space station advancing state-of-the-art applications with benefits on Earth and in space, directly addressing the topic."
+    },
+    {
+      "topic": "Moon to Mars architecture concept reviews",
+      "status": "supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "[2023 Moon to Mars Architecture Concept Review 4] on the space station includes navigation,  environmental control and l",
+        "National Aeronautics and Space Administration 2023 Moon to Mars Architecture Concept Review 1 white paper 2023 Moon to  ",
+        "[2023 Moon to Mars Architecture Concept Review 2] exploration and human research technologies  to support deep space exp"
+      ],
+      "rationale": "The retrieved passages explicitly reference the '2023 Moon to Mars Architecture Concept Review' and discuss space station technologies relevant to deep space exploration, directly supporting the topic."
+    },
+    {
+      "topic": "Activities related to Find Your Place In Space Week",
+      "status": "supported",
+      "evidence_count": 5,
+      "sample_evidence": [
+        "APRIL 6-13, 2024 FIND YOUR PLACE IN SPACE WEEK ACTIVITY TOOLKIT National Space Council",
+        "Vast. Infinite. Limitless. There are many ways to participate in Find Your Place In Space Week and the eclipse wherever ",
+        "world of exploration, science, and technology.  Beyond inspiring people, this week will also engage communities within l"
+      ],
+      "rationale": "The retrieved passages explicitly describe the Find Your Place In Space Week activity toolkit, detailing how to participate and engage with space activities during the week."
+    }
+  ],
+  "hard_flag": false,
+  "flag_reason": "",
+  "summary": "Checked 4 topic(s): 4 supported, 0 partially supported, 0 unsupported."
+}

@@ -1,0 +1,32 @@
+{
+  "files": [
+    {
+      "filename": "annual_highlights_results_iss_2022_np.pdf",
+      "status": "loaded",
+      "pages": 36,
+      "rows": null,
+      "chunks": 185,
+      "error": null
+    },
+    {
+      "filename": "exploration-lessons-from-the-international-space-station.pdf",
+      "status": "loaded",
+      "pages": 4,
+      "rows": null,
+      "chunks": 35,
+      "error": null
+    },
+    {
+      "filename": "findyourplaceinspaceactivitytoolkit.pdf",
+      "status": "loaded",
+      "pages": 13,
+      "rows": null,
+      "chunks": 28,
+      "error": null
+    }
+  ],
+  "total_chunks": 248,
+  "total_files": 3,
+  "loaded_files": 3,
+  "skipped_files": 0
+}

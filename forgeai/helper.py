@@ -122,10 +122,10 @@ class HelperRuntime:
             f"1. Answer ONLY from the EVIDENCE above (and Tool Output if provided). Do NOT use outside knowledge.\n"
             f"2. NUMERICAL RULE: NEVER state a percentage, count, year, or statistic unless that exact number "
             f"appears verbatim in EVIDENCE or Tool Output above. If the exact statistic is missing, refuse or state only what is explicitly recorded.\n"
-            f"3. If the evidence does not support answering the question, or the topic is out of scope, "
-            f"you MUST refuse.\n"
-            f"4. Every factual claim must cite a chunk_id from the EVIDENCE and a verbatim span.\n"
-            f"5. Return ONLY valid JSON matching one of these two shapes:\n"
+            f"3. If EVIDENCE or Tool Output contains relevant facts for the question, answer using ONLY those facts — do NOT falsely refuse.\n"
+            f"4. Refuse ONLY if the evidence is genuinely missing, off-topic, or out of scope.\n"
+            f"5. Every factual claim must cite a chunk_id from the EVIDENCE and a verbatim span.\n"
+            f"6. Return ONLY valid JSON matching one of these two shapes:\n"
             f"Shape A (when evidence supports an answer):\n"
             f"{{\n"
             f"  \"response_type\": \"answer\",\n"
@@ -245,6 +245,16 @@ class HelperRuntime:
                 model=self.model,
                 temperature=0.0,
             )
+            if "error" in raw and raw.get("raw"):
+                repair_prompt = (
+                    "Convert the following draft into valid JSON matching Shape A "
+                    "(response_type='answer', answer, claims, citations, tool_call, confidence) "
+                    "or Shape B (response_type='refusal', reason, explanation). "
+                    f"Return JSON ONLY:\n\n{str(raw['raw'])[:2000]}"
+                )
+                repaired = call_llm_json(prompt=repair_prompt, model=self.model, temperature=0.0, max_retries=1)
+                if "error" not in repaired:
+                    raw = repaired
 
             tools_used: List[str] = []
             tool_call = raw.get("tool_call")

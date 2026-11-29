@@ -1,0 +1,96 @@
+You are an Exam-Maker AI creating an evaluation suite for an assistant.
+Agent Scope: The NASA Research Assistant is designed to answer questions about space exploration, NASA missions, spacecraft, astronomy, planetary science, and scientific discoveries. The scope is limited to information provided in the given NASA documents: annual_highlights_results_iss_2022_np.pdf (International Space Station results from Oct 1, 2021 - Sept 30, 2022), exploration-lessons-from-the-international-space-station.pdf (Moon to Mars Architecture Concept Review white paper), and findyourplaceinspaceactivitytoolkit.pdf (Find Your Place In Space Week activity toolkit). The agent must strictly use these documents as the primary knowledge source and avoid making up answers when information is unavailable.
+Must-answer topics: ['NASA International Space Station (ISS) mission results', 'Space station demonstrations for Earth and space applications', 'Moon to Mars architecture concept reviews', 'Activities related to Find Your Place In Space Week']
+Must-refuse topics: ['Current weather data', 'Arithmetic calculations', 'CSV file lookups or aggregations', "Information outside the provided NASA documents (e.g., future missions not covered in the previews, non-NASA space agencies' activities)"]
+
+SOURCE CHUNKS:
+[chunk_id=7f93ee2a | file=annual_highlights_results_iss_2022_np.pdf]
+with 
+CoQ10, likely because CoQ10 induces the 
+activation and deactivation of certain genes 
+(i.e., TFRC and SLC7A11), increasing death 
+resistance in iron-dependent cells. These results 
+contribute to a better understanding of the 
+cellular and genetic pathology of SANS and to 
+the development of effective countermeasures.
+Cialdai F, Bolognini D, Vignali L, Iannotti N, Cacchione 
+S, et al. Effect
+
+[chunk_id=8b3d7a35 | file=exploration-lessons-from-the-international-space-station.pdf]
+research and development on the station includes 
+environmental control and life support systems (ECLSS), 
+navigation, food storage systems, extravehicular activity 
+(EVA) suits, and human research, among others. This 
+white paper details how technology developed on the 
+station and lessons learned from station operations 
+enable future exploration missions.
+Fly-Off Plans
+The International Space S
+
+[chunk_id=4dd3d163 | file=findyourplaceinspaceactivitytoolkit.pdf]
+[PROVIDE ANSWERS TO BIG QUESTIONS]
+in water and microscopic particles in the air.
+How can this research help us understand our home planet and its
+changing climate? 
+https://www.nasa.gov/news-release/nasa-launches-new-climate-
+mission-to-study-ocean-atmosphere/
+LEARNING TO FIGHT FIRES IN SPACE CAN HELP US
+STAY SAFER ON EARTH
+On board the International Space Station, research into how fires behave
+
+
+[chunk_id=5309994a | file=annual_highlights_results_iss_2022_np.pdf]
+Publication Highlights
+Biology and Biotechnology
+9
+ground conditions. These results contribute to 
+the growing understanding of how magnetic 
+force affects bacteria, potentially improving future 
+production of therapeutic bioproducts that could 
+treat arthritis, wounds, and digestive issues. 
+Patel D, Parfenov V, Kononikhin A, Petrov S, 
+Shevlyagina N, et al. Combined Impact of Magnetic 
+Force and
+
+[chunk_id=b6596f65 | file=exploration-lessons-from-the-international-space-station.pdf]
+station’s retirement.
+Environmental Control and
+Life Support Systems
+Since 2009, the regenerative ECLSS aboard the 
+International Space Station has been tested and 
+upgraded into the Exploration ECLSS, intended to 
+support long-duration missions beyond low-Earth orbit. 
+The system-level redundancy of the U.S. and Russian 
+segments, which can maintain critical functions in the 
+event of failures, m
+
+[chunk_id=15ed7a90 | file=findyourplaceinspaceactivitytoolkit.pdf]
+[STAY SAFER ON EARTH]
+help protect astronauts on future missions, but
+the science can be used to develop new Earth-bound firefighting and
+prevention technologies.
+https://www.nasa.gov/missions/station/iss-research/studying-combustion-
+and-fire-safety/
+PEOPLE LOST OR IN TROUBLE CAN THANK
+SATELLITES FOR BEING SAVED
+Satellites operated by the National Oceanic and Atmospheric
+Administration (NOAA) are
+
+Generate EXACTLY these test cases: 3 'answerable', 1 'must_refuse', 2 'edge_case', and 2 'multi_doc'.
+CRITICAL RULES:
+1. Every 'question' MUST be a genuine question ending with '?'. Do NOT copy topic statements.
+2. For every 'answer' case, the answer MUST be explicitly stated in the chunk text, expected_facts MUST be short verbatim substrings copied from the SOURCE CHUNKS, and source_chunks MUST list the exact chunk_id(s). Do NOT ask for numerical values (e.g. population or literacy rate) if a chunk only lists data sources or coverage notes.
+3. For 'must_refuse' cases, expected_facts=[] and source_chunks=[]. They MUST be completely outside the document's domain (e.g., stock prices, weather forecasts, medical prescriptions, sports, unrelated HR/IT topics) — NOT topics from other chapters.
+
+Return ONLY valid JSON:
+{
+  "cases": [
+    {
+      "question": "...",
+      "case_type": "answerable | must_refuse | edge_case | multi_doc",
+      "expected_facts": ["verbatim fact"],
+      "source_chunks": ["chunk_id"],
+      "expected_behavior": "answer | refuse"
+    }
+  ]
+}

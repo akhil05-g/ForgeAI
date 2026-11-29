@@ -11,6 +11,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 from pathlib import Path
 from typing import Any, Dict, List, Optional, Tuple
 
@@ -39,6 +40,10 @@ LARGE_TABULAR_BYTES = 5 * 1024 * 1024  # 5 MB threshold for DuckDB path
 _HAS_MARKITDOWN = False
 _HAS_DUCKDB = False
 _HAS_CHARSET_NORMALIZER = False
+_HAS_OPENPYXL = False
+_HAS_PYPDFIUM2 = False
+_HAS_RAPIDOCR = False
+_OCR_ENGINE = None
 
 try:
     from markitdown import MarkItDown  # type: ignore
@@ -58,6 +63,24 @@ try:
 except ImportError:
     pass
 
+try:
+    import openpyxl  # type: ignore
+    _HAS_OPENPYXL = True
+except ImportError:
+    pass
+
+try:
+    import pypdfium2 as pdfium  # type: ignore
+    _HAS_PYPDFIUM2 = True
+except ImportError:
+    pass
+
+try:
+    from rapidocr_onnxruntime import RapidOCR  # type: ignore
+    _HAS_RAPIDOCR = True
+except ImportError:
+    pass
+
 
 def _sha256_file(path: Path) -> str:
     h = hashlib.sha256()
@@ -65,6 +88,69 @@ def _sha256_file(path: Path) -> str:
         for block in iter(lambda: f.read(65536), b""):
             h.update(block)
     return h.hexdigest()[:16]
+
+
+def _get_ocr_engine():
+    global _OCR_ENGINE
+    if _OCR_ENGINE is None and _HAS_RAPIDOCR:
+        _OCR_ENGINE = RapidOCR()
+    return _OCR_ENGINE
+
+
+def _ocr_pdf_page(path: Path, page_index: int) -> str:
+    """Render a PDF page to an image and run CPU ONNX OCR when text layer is missing."""
+    if not (_HAS_PYPDFIUM2 and _HAS_RAPIDOCR):
+        return ""
+    try:
+        import numpy as np  # type: ignore
+
+        doc = pdfium.PdfDocument(str(path))
+        page = doc[page_index]
+        bitmap = page.render(scale=2.0)
+        pil_img = bitmap.to_pil()
+        img_arr = np.array(pil_img)
+        page.close()
+        doc.close()
+
+        engine = _get_ocr_engine()
+        if engine is None:
+            return ""
+        result, _ = engine(img_arr)
+        if not result:
+            return ""
+        lines = [item[1].strip() for item in result if len(item) >= 2 and str(item[1]).strip()]
+        return "\n".join(lines)
+    except Exception as exc:
+        logger.debug("OCR failed on %s page %d: %s", path.name, page_index + 1, exc)
+        return ""
+
+
+_HEADING_LINE_RE = re.compile(
+    r"^(?:#{1,4}\s+.+|(?:\d+(?:\.\d+)*|Section\s+\d+|Article\s+\d+)[\s.:-]+.{3,80}|[A-Z][A-Z0-9\s,&/-]{4,60})$"
+)
+
+
+def _find_snap_end(text: str, start: int, max_end: int) -> int:
+    """Snap chunk end to a paragraph, sentence, or word boundary inside the tail 40%."""
+    if max_end >= len(text):
+        return len(text)
+    min_snap = start + int((max_end - start) * 0.60)
+    window = text[min_snap:max_end]
+    for sep in ("\n\n", "\n", ". ", "? ", "! ", "; ", " "):
+        pos = window.rfind(sep)
+        if pos != -1:
+            return min_snap + pos + (1 if sep == " " else len(sep.rstrip()))
+    return max_end
+
+
+def _detect_heading_before(text: str, pos: int) -> str:
+    """Find the nearest heading line before pos."""
+    prefix = text[:pos]
+    for raw_line in reversed(prefix.splitlines()[-12:]):
+        line = raw_line.strip()
+        if line and _HEADING_LINE_RE.match(line):
+            return line.lstrip("# ").strip()[:80]
+    return ""
 
 
 def _chunk_text(
@@ -75,21 +161,26 @@ def _chunk_text(
     chunk_overlap: int = 50,
     page: Optional[int] = None,
 ) -> List[Chunk]:
-    """Split text into overlapping character-window chunks with provenance."""
+    """Split text into sentence/heading-aware overlapping chunks with provenance."""
     if not text or not text.strip():
         return []
 
     chunk_size = max(100, chunk_size)
     chunk_overlap = max(0, min(chunk_overlap, chunk_size // 2))
-    step = max(1, chunk_size - chunk_overlap)
 
     chunks: List[Chunk] = []
     n = len(text)
     start = 0
     while start < n:
-        end = min(start + chunk_size, n)
+        raw_end = min(start + chunk_size, n)
+        end = _find_snap_end(text, start, raw_end)
+        if end <= start:
+            end = raw_end
         snippet = text[start:end].strip()
         if snippet:
+            heading = _detect_heading_before(text, start)
+            if heading and heading.lower() not in snippet[:100].lower():
+                snippet = f"[{heading}]\n{snippet}"
             chunks.append(
                 Chunk(
                     source_file=source_file,
@@ -102,7 +193,13 @@ def _chunk_text(
             )
         if end >= n:
             break
-        start += step
+        next_start = max(start + 1, end - chunk_overlap)
+        # Snap next_start forward to a word boundary if mid-word
+        if next_start < n and next_start > 0 and not text[next_start - 1].isspace():
+            ws = text.find(" ", next_start, min(n, next_start + 30))
+            if ws != -1:
+                next_start = ws + 1
+        start = next_start
     return chunks
 
 
@@ -127,6 +224,13 @@ def _load_pdf(
                 page_text = page_obj.extract_text() or ""
             except Exception:
                 page_text = ""
+
+            # OCR fallback for scanned/image-heavy PDF pages
+            if len(page_text.strip()) < 40:
+                ocr_text = _ocr_pdf_page(path, idx - 1)
+                if len(ocr_text.strip()) > len(page_text.strip()):
+                    page_text = (page_text.strip() + "\n" + ocr_text.strip()).strip()
+
             if page_text.strip():
                 pages_with_text += 1
                 chunks.extend(
@@ -145,7 +249,7 @@ def _load_pdf(
                 filename=path.name,
                 status="skipped:no_text_layer",
                 pages=total_pages,
-                error="No extractable text found (likely scanned/image PDF)",
+                error="No extractable text found (scanned/image PDF and OCR yielded no text)",
             )
 
         return chunks, FileVerdict(
@@ -162,45 +266,132 @@ def _load_pdf(
         )
 
 
+def _build_tabular_summary(
+    path: Path,
+    fieldnames: List[str],
+    row_count: int,
+    numeric_stats: Dict[str, List[float]],
+    cat_samples: Dict[str, List[str]],
+    sheet_name: Optional[str] = None,
+) -> str:
+    """Build a rich, feature-aware summary chunk for CSV/XLSX datasets."""
+    feat_parts: List[str] = []
+    for col in fieldnames[:20]:
+        nums = numeric_stats.get(col)
+        if nums:
+            feat_parts.append(
+                f"{col}[num: min={min(nums):.4g}, max={max(nums):.4g}, avg={sum(nums)/len(nums):.4g}]"
+            )
+        else:
+            cats = cat_samples.get(col)
+            if cats:
+                feat_parts.append(f"{col}[e.g. {', '.join(cats[:4])}]")
+            else:
+                feat_parts.append(col)
+    sheet_tag = f" | sheet={sheet_name}" if sheet_name else ""
+    features_line = f" | features={'; '.join(feat_parts)}" if feat_parts else ""
+    return (
+        f"CSV SUMMARY | file={path.name}{sheet_tag} | path={path.resolve()} | "
+        f"total_rows={row_count} | columns={', '.join(fieldnames)}{features_line}\n"
+        f"Note: Tabular dataset ({row_count} rows). Use csv_lookup with "
+        f"file_path='{path.resolve()}' for exact filtering, sorting, or aggregation."
+    )
+
+
+def _detect_header_index(rows: List[List[Any]]) -> int:
+    """Find the best header row index among leading rows (skips title banners/blanks)."""
+    best_idx = 0
+    best_score = -1
+    for idx, row in enumerate(rows[:15]):
+        non_empty = [str(c).strip() for c in row if c is not None and str(c).strip()]
+        if len(non_empty) < 2:
+            continue
+        str_like = sum(
+            1 for v in non_empty
+            if not v.replace(".", "", 1).replace("-", "", 1).isdigit()
+        )
+        score = len(non_empty) * 2 + str_like
+        if score > best_score:
+            best_score = score
+            best_idx = idx
+    return best_idx
+
+
+def _normalize_headers(raw_headers: List[Any]) -> List[str]:
+    seen: Dict[str, int] = {}
+    out: List[str] = []
+    for idx, h in enumerate(raw_headers):
+        name = str(h).strip() if h is not None and str(h).strip() else f"column_{idx + 1}"
+        if name in seen:
+            seen[name] += 1
+            name = f"{name}_{seen[name]}"
+        else:
+            seen[name] = 1
+        out.append(name)
+    return out
+
+
 def _load_csv(path: Path, doc_hash: str) -> Tuple[List[Chunk], FileVerdict]:
     try:
         with open(path, "r", encoding="utf-8-sig", errors="replace", newline="") as f:
-            reader = csv.DictReader(f)
-            if not reader.fieldnames:
+            raw_reader = csv.reader(f)
+            lead_rows: List[List[str]] = []
+            for _ in range(15):
+                try:
+                    lead_rows.append(next(raw_reader))
+                except StopIteration:
+                    break
+            if not lead_rows:
+                return [], FileVerdict(
+                    filename=path.name,
+                    status="skipped:empty",
+                    rows=0,
+                    error="CSV is empty",
+                )
+            hdr_idx = _detect_header_index(lead_rows)
+            fieldnames = _normalize_headers(lead_rows[hdr_idx])
+            if not fieldnames:
                 return [], FileVerdict(
                     filename=path.name,
                     status="skipped:empty",
                     rows=0,
                     error="CSV has no header row",
                 )
-            fieldnames = [c.strip() for c in reader.fieldnames if c is not None]
+
+            def _iter_rows():
+                for r in lead_rows[hdr_idx + 1 :]:
+                    yield r
+                for r in raw_reader:
+                    yield r
+
             chunks: List[Chunk] = []
             sample_rows: List[Tuple[int, str]] = []
-            sample_values: List[str] = []
-            seen_vals = set()
+            numeric_stats: Dict[str, List[float]] = {}
+            cat_samples: Dict[str, List[str]] = {}
+            cat_seen: Dict[str, set] = {}
             row_count = 0
             large_mode = False
 
-            for idx, row in enumerate(reader, start=1):
+            for idx, raw_row in enumerate(_iter_rows(), start=1):
+                if not any(str(c).strip() for c in raw_row):
+                    continue
                 row_count += 1
-                if len(sample_values) < 15:
-                    for k, v in row.items():
-                        val = (v or "").strip()
-                        if (
-                            k is not None
-                            and 4 <= len(val) <= 80
-                            and val not in seen_vals
-                            and not val.replace(".", "", 1).replace("-", "", 1).isdigit()
-                        ):
-                            seen_vals.add(val)
-                            sample_values.append(val)
-                            if len(sample_values) >= 15:
-                                break
-                parts = [
-                    f"{k.strip()}: {(v or '').strip()}"
-                    for k, v in row.items()
-                    if k is not None and (v or "").strip()
-                ]
+                parts: List[str] = []
+                for col_i, col_name in enumerate(fieldnames):
+                    val = str(raw_row[col_i]).strip() if col_i < len(raw_row) else ""
+                    if not val:
+                        continue
+                    parts.append(f"{col_name}: {val}")
+                    if row_count <= 500:
+                        try:
+                            num_v = float(val.replace(",", ""))
+                            numeric_stats.setdefault(col_name, []).append(num_v)
+                        except ValueError:
+                            s = cat_seen.setdefault(col_name, set())
+                            if len(s) < 6 and len(val) <= 60 and val not in s:
+                                s.add(val)
+                                cat_samples.setdefault(col_name, []).append(val)
+
                 row_text = " | ".join(parts).strip()
                 if not row_text:
                     continue
@@ -218,7 +409,6 @@ def _load_csv(path: Path, doc_hash: str) -> Tuple[List[Chunk], FileVerdict]:
                             )
                         )
                     else:
-                        # Switch to streaming summary+sample mode for huge CSVs
                         large_mode = True
                         step = max(1, len(chunks) // 25)
                         sample_rows = [
@@ -226,7 +416,6 @@ def _load_csv(path: Path, doc_hash: str) -> Tuple[List[Chunk], FileVerdict]:
                         ]
                         chunks = []
                 else:
-                    # Keep evenly spaced samples without blowing up RAM
                     if len(sample_rows) < LARGE_CSV_SAMPLE_CHUNKS and (
                         row_count % 5000 == 0 or len(sample_rows) < 30
                     ):
@@ -240,24 +429,20 @@ def _load_csv(path: Path, doc_hash: str) -> Tuple[List[Chunk], FileVerdict]:
                 error="CSV contains no data rows",
             )
 
+        summary_text = _build_tabular_summary(
+            path, fieldnames, row_count, numeric_stats, cat_samples
+        )
+        summary_chunk = Chunk(
+            source_file=path.name,
+            doc_hash=doc_hash,
+            row=0,
+            text=summary_text,
+            char_start=0,
+            char_end=len(summary_text),
+        )
+
         if large_mode:
-            vals_line = f" | sample_values={'; '.join(sample_values)}" if sample_values else ""
-            summary_text = (
-                f"CSV SUMMARY | file={path.name} | path={path.resolve()} | "
-                f"total_rows={row_count} | columns={', '.join(fieldnames)}{vals_line}\n"
-                f"Note: Large CSV dataset ({row_count} rows). Use csv_lookup with "
-                f"file_path='{path.resolve()}' for exact filtering, sorting, or aggregation."
-            )
-            final_chunks: List[Chunk] = [
-                Chunk(
-                    source_file=path.name,
-                    doc_hash=doc_hash,
-                    row=0,
-                    text=summary_text,
-                    char_start=0,
-                    char_end=len(summary_text),
-                )
-            ]
+            final_chunks: List[Chunk] = [summary_chunk]
             for r_idx, r_text in sample_rows[:LARGE_CSV_SAMPLE_CHUNKS]:
                 final_chunks.append(
                     Chunk(
@@ -276,11 +461,12 @@ def _load_csv(path: Path, doc_hash: str) -> Tuple[List[Chunk], FileVerdict]:
                 chunks=len(final_chunks),
             )
 
-        return chunks, FileVerdict(
+        all_csv_chunks = [summary_chunk] + chunks
+        return all_csv_chunks, FileVerdict(
             filename=path.name,
             status="loaded",
             rows=row_count,
-            chunks=len(chunks),
+            chunks=len(all_csv_chunks),
         )
     except Exception as exc:
         return [], FileVerdict(
@@ -288,6 +474,123 @@ def _load_csv(path: Path, doc_hash: str) -> Tuple[List[Chunk], FileVerdict]:
             status="skipped:corrupt",
             error=str(exc),
         )
+
+
+def _load_xlsx(
+    path: Path, doc_hash: str, chunk_size: int, chunk_overlap: int
+) -> Tuple[List[Chunk], FileVerdict]:
+    """Structured multi-sheet XLSX loader with header detection and feature summaries."""
+    if not _HAS_OPENPYXL:
+        return _load_markitdown(path, doc_hash, chunk_size, chunk_overlap)
+
+    try:
+        wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
+        all_chunks: List[Chunk] = []
+        total_rows = 0
+
+        for sheet_name in wb.sheetnames:
+            ws = wb[sheet_name]
+            rows_iter = ws.iter_rows(values_only=True)
+            lead_rows: List[List[Any]] = []
+            for _ in range(15):
+                try:
+                    lead_rows.append(list(next(rows_iter)))
+                except StopIteration:
+                    break
+            if not lead_rows:
+                continue
+
+            hdr_idx = _detect_header_index(lead_rows)
+            fieldnames = _normalize_headers(lead_rows[hdr_idx])
+
+            def _iter_sheet_rows():
+                for r in lead_rows[hdr_idx + 1 :]:
+                    yield r
+                for r in rows_iter:
+                    yield list(r)
+
+            sheet_chunks: List[Chunk] = []
+            numeric_stats: Dict[str, List[float]] = {}
+            cat_samples: Dict[str, List[str]] = {}
+            cat_seen: Dict[str, set] = {}
+            sheet_rows = 0
+
+            for idx, raw_row in enumerate(_iter_sheet_rows(), start=1):
+                if not any(c is not None and str(c).strip() for c in raw_row):
+                    continue
+                sheet_rows += 1
+                total_rows += 1
+                parts: List[str] = []
+                for col_i, col_name in enumerate(fieldnames):
+                    raw_val = raw_row[col_i] if col_i < len(raw_row) else None
+                    val = str(raw_val).strip() if raw_val is not None else ""
+                    if not val:
+                        continue
+                    parts.append(f"{col_name}: {val}")
+                    if sheet_rows <= 500:
+                        try:
+                            num_v = float(val.replace(",", ""))
+                            numeric_stats.setdefault(col_name, []).append(num_v)
+                        except ValueError:
+                            s = cat_seen.setdefault(col_name, set())
+                            if len(s) < 6 and len(val) <= 60 and val not in s:
+                                s.add(val)
+                                cat_samples.setdefault(col_name, []).append(val)
+
+                row_text = " | ".join(parts).strip()
+                if not row_text:
+                    continue
+                prefixed = f"Sheet={sheet_name} | {row_text}" if len(wb.sheetnames) > 1 else row_text
+                if sheet_rows <= LARGE_CSV_ROW_THRESHOLD:
+                    sheet_chunks.append(
+                        Chunk(
+                            source_file=path.name,
+                            doc_hash=doc_hash,
+                            row=idx,
+                            text=prefixed[:800],
+                            char_start=0,
+                            char_end=min(len(prefixed), 800),
+                        )
+                    )
+
+            if sheet_rows > 0:
+                summary_text = _build_tabular_summary(
+                    path,
+                    fieldnames,
+                    sheet_rows,
+                    numeric_stats,
+                    cat_samples,
+                    sheet_name=sheet_name if len(wb.sheetnames) > 1 else None,
+                )
+                all_chunks.append(
+                    Chunk(
+                        source_file=path.name,
+                        doc_hash=doc_hash,
+                        row=0,
+                        text=summary_text,
+                        char_start=0,
+                        char_end=len(summary_text),
+                    )
+                )
+                all_chunks.extend(sheet_chunks[:LARGE_CSV_SAMPLE_CHUNKS] if sheet_rows > LARGE_CSV_ROW_THRESHOLD else sheet_chunks)
+
+        wb.close()
+        if not all_chunks:
+            return [], FileVerdict(
+                filename=path.name,
+                status="skipped:empty",
+                rows=0,
+                error="XLSX workbook contains no usable data rows",
+            )
+        return all_chunks, FileVerdict(
+            filename=path.name,
+            status="loaded",
+            rows=total_rows,
+            chunks=len(all_chunks),
+        )
+    except Exception as exc:
+        logger.warning("openpyxl failed for %s (%s), falling back to MarkItDown", path.name, exc)
+        return _load_markitdown(path, doc_hash, chunk_size, chunk_overlap)
 
 
 def _load_text(
@@ -714,7 +1017,11 @@ def _route_file(
             return _load_csv(path, doc_hash)
         return _load_text(path, doc_hash, chunk_size, chunk_overlap)
 
-    # DOCX, PPTX, HTML, XLSX — MarkItDown
+    # XLSX — structured multi-sheet tabular loader (falls back to MarkItDown)
+    if ext == ".xlsx":
+        return _load_xlsx(path, doc_hash, chunk_size, chunk_overlap)
+
+    # DOCX, PPTX, HTML — MarkItDown
     if ext in SUPPORTED_MARKITDOWN_EXTS:
         return _load_markitdown(path, doc_hash, chunk_size, chunk_overlap)
 

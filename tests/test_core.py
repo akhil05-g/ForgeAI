@@ -290,5 +290,57 @@ class TestExamMakerQualityGates(unittest.TestCase):
             self.assertIn("Australia", ref_cases[0].question)
 
 
+class TestUpgradedLoaderRetrieverTools(unittest.TestCase):
+    def test_xlsx_header_detection_and_csv_lookup(self):
+        import openpyxl
+
+        with tempfile.TemporaryDirectory() as tmp:
+            xlsx_path = Path(tmp) / "student_marks.xlsx"
+            wb = openpyxl.Workbook()
+            ws = wb.active
+            ws.title = "Marks"
+            ws.append(["School Portal Term Report 2026"])  # Title banner row
+            ws.append(["Student", "Subject", "Marks"])     # Real header row
+            ws.append(["Aarav", "Math", 95])
+            ws.append(["Diya", "Science", 88])
+            wb.save(str(xlsx_path))
+
+            chunks, report = loader.load_documents(tmp)
+            self.assertEqual(report.loaded_files, 1)
+            self.assertTrue(any("CSV SUMMARY" in c.text and "features=" in c.text for c in chunks))
+            self.assertTrue(any("Student: Aarav" in c.text and "Marks: 95" in c.text for c in chunks))
+
+            lookup = tools.csv_lookup(
+                file_path=str(xlsx_path), column="Student", value="Aarav"
+            )
+            self.assertIn("Math", lookup)
+            self.assertIn("95", lookup)
+
+    def test_sentence_boundary_chunking_no_midword_cut(self):
+        text = (
+            "International Space Station research improves life on Earth. "
+            "Astronauts study microgravity effects on human bone density. "
+            "Water recycling systems recover over ninety percent of moisture."
+        )
+        chunks = loader._chunk_text(text, "iss.pdf", "h1", chunk_size=130, chunk_overlap=20)
+        self.assertGreaterEqual(len(chunks), 2)
+        self.assertTrue(chunks[0].text.endswith("."))
+
+    def test_hybrid_retriever_decomposition_and_range(self):
+        chunks = [
+            Chunk(source_file="a.pdf", doc_hash="h1", text="ISS solar arrays generate 120 kilowatts of electrical power."),
+            Chunk(source_file="b.pdf", doc_hash="h2", text="Crew water recovery system recycles 98 percent of water."),
+            Chunk(source_file="c.pdf", doc_hash="h3", text="Microgravity protein crystal growth aids drug discovery."),
+            Chunk(source_file="d.pdf", doc_hash="h4", text="Orbital altitude averages 400 kilometers above Earth."),
+            Chunk(source_file="e.pdf", doc_hash="h5", text="Thermal control radiators reject excess cabin heat."),
+        ]
+        retriever = BM25Retriever(chunks, use_dense=False)
+        hits = retriever.search_with_scores("solar arrays power and water recovery system", top_k=3)
+        self.assertGreaterEqual(len(hits), 2)
+        for _, score in hits:
+            self.assertGreater(score, 0.0)
+            self.assertLessEqual(score, 1.0)
+
+
 if __name__ == "__main__":
     unittest.main()

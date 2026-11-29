@@ -9,6 +9,7 @@ import json
 import os
 import re
 import sys
+import time
 from typing import Optional
 
 import requests
@@ -16,8 +17,13 @@ import requests
 DEFAULT_OLLAMA_HOST = "http://localhost:11434"
 DEFAULT_MODEL = "qwen3:4b"
 DEFAULT_JUDGE_MODEL = "gemma3:4b"
-DEFAULT_GEMINI_MODEL = "gemini-3.8-flash"
+DEFAULT_GEMINI_MODEL = "gemini-2.5-flash"
 DEFAULT_GEMINI_JUDGE_MODEL = "gemma-4-26b-a4b-it"
+GEMINI_FALLBACK_CHAIN = [
+    "gemini-2.5-flash",
+    "gemini-3.5-flash",
+    "gemini-2.5-flash-lite",
+]
 
 
 def get_gemini_api_key() -> str:
@@ -102,6 +108,19 @@ def _extract_json_fallback(text: str) -> Optional[dict]:
     return None
 
 
+def _trim_prompt(text: str, max_chars: int = 120000) -> str:
+    """Safely trim oversized prompts while preserving head instructions and tail question."""
+    if len(text) <= max_chars:
+        return text
+    head = int(max_chars * 0.70)
+    tail = max_chars - head - 80
+    return (
+        text[:head]
+        + "\n\n[... middle context trimmed to stay within model prompt budget ...]\n\n"
+        + text[-tail:]
+    )
+
+
 def _call_gemini(
     prompt: str,
     system: str,
@@ -110,20 +129,24 @@ def _call_gemini(
     json_mode: bool,
     effective_timeout: int,
 ) -> str:
-    """Call Google Gemini REST API (generativelanguage.googleapis.com)."""
+    """Call Google Gemini REST API with multi-model fallback and backoff."""
     api_key = get_gemini_api_key()
     if not api_key:
         raise RuntimeError(
             "GEMINI_API_KEY is not set. Set GEMINI_API_KEY or switch FORGEAI_PROVIDER=ollama."
         )
 
+    safe_prompt = _trim_prompt(prompt)
     model_id = target_model.removeprefix("models/")
     candidates_to_try = [model_id]
-    if model_id == DEFAULT_GEMINI_MODEL:
-        candidates_to_try.extend(["gemini-3.5-flash", "gemini-2.5-flash-lite"])
+    for fb in GEMINI_FALLBACK_CHAIN:
+        if fb not in candidates_to_try:
+            candidates_to_try.append(fb)
 
     resp = None
     used_model = model_id
+    last_exc: Optional[Exception] = None
+
     for idx, cand_model in enumerate(candidates_to_try):
         used_model = cand_model
         url = (
@@ -133,13 +156,13 @@ def _call_gemini(
 
         gen_config: dict = {
             "temperature": temperature,
-            "maxOutputTokens": 2048,
+            "maxOutputTokens": 4096,
         }
         if json_mode and "gemma" not in cand_model.lower():
             gen_config["responseMimeType"] = "application/json"
 
         payload: dict = {
-            "contents": [{"role": "user", "parts": [{"text": prompt}]}],
+            "contents": [{"role": "user", "parts": [{"text": safe_prompt}]}],
             "generationConfig": gen_config,
         }
         if system:
@@ -147,22 +170,42 @@ def _call_gemini(
 
         try:
             resp = requests.post(url, json=payload, timeout=effective_timeout)
-        except requests.ConnectionError as exc:
-            print(f"[GATEWAY] provider=gemini model={cand_model} status=connection_error", file=sys.stderr)
+        except (requests.ConnectionError, requests.Timeout) as exc:
+            last_exc = exc
+            tag = "timeout" if isinstance(exc, requests.Timeout) else "connection_error"
+            print(f"[GATEWAY] provider=gemini model={cand_model} status={tag}", file=sys.stderr)
+            if idx < len(candidates_to_try) - 1:
+                time.sleep(min(2.0, 0.75 * (idx + 1)))
+                continue
+            if isinstance(exc, requests.Timeout):
+                raise TimeoutError(f"Gemini request timed out after {effective_timeout}s") from exc
             raise ConnectionError(f"Cannot connect to Gemini API: {exc}") from exc
-        except requests.Timeout as exc:
-            print(f"[GATEWAY] provider=gemini model={cand_model} status=timeout", file=sys.stderr)
-            raise TimeoutError(f"Gemini request timed out after {effective_timeout}s") from exc
         except requests.RequestException as exc:
             print(f"[GATEWAY] provider=gemini model={cand_model} status=request_error", file=sys.stderr)
             raise RuntimeError(f"Gemini request failed: {exc}") from exc
 
-        if resp.status_code in (429, 503) and idx < len(candidates_to_try) - 1:
-            print(f"[GATEWAY] provider=gemini model={cand_model} status=http_{resp.status_code} retrying_fallback", file=sys.stderr)
+        if resp.status_code in (429, 500, 503, 504) and idx < len(candidates_to_try) - 1:
+            print(
+                f"[GATEWAY] provider=gemini model={cand_model} status=http_{resp.status_code} retrying_fallback",
+                file=sys.stderr,
+            )
+            time.sleep(min(2.5, 0.8 * (idx + 1)))
             continue
+
+        if resp.status_code < 400:
+            data = resp.json()
+            candidates = data.get("candidates") or []
+            if not candidates and idx < len(candidates_to_try) - 1:
+                print(
+                    f"[GATEWAY] provider=gemini model={cand_model} status=empty_candidates retrying_fallback",
+                    file=sys.stderr,
+                )
+                continue
+            break
         break
 
-    assert resp is not None
+    if resp is None:
+        raise RuntimeError(f"Gemini request failed: {last_exc}")
     if resp.status_code >= 400:
         print(f"[GATEWAY] provider=gemini model={used_model} status=http_{resp.status_code}", file=sys.stderr)
         raise RuntimeError(f"Gemini returned HTTP {resp.status_code}: {resp.text[:300]}")

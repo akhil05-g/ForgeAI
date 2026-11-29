@@ -77,6 +77,64 @@ def _to_float(val: Any) -> Optional[float]:
         return None
 
 
+def _iter_tabular_rows(path: Path) -> Tuple[List[str], Any]:
+    """Yield normalized dict rows for .csv, .tsv, or .xlsx files."""
+    ext = path.suffix.lower()
+    if ext == ".xlsx":
+        import openpyxl  # type: ignore
+
+        wb = openpyxl.load_workbook(str(path), read_only=True, data_only=True)
+        # Collect headers from the first non-empty sheet
+        all_rows: List[Dict[str, Any]] = []
+        headers: List[str] = []
+        for sheet_name in wb.sheetnames:
+            ws = wb[sheet_name]
+            raw_rows = [list(r) for r in ws.iter_rows(values_only=True)]
+            if not raw_rows:
+                continue
+            # Find first row with >=2 non-empty cells as header
+            hdr_idx = 0
+            for idx, r in enumerate(raw_rows[:15]):
+                non_empty = [c for c in r if c is not None and str(c).strip()]
+                if len(non_empty) >= 2:
+                    hdr_idx = idx
+                    break
+            sheet_headers = [
+                str(c).strip() if c is not None and str(c).strip() else f"column_{i+1}"
+                for i, c in enumerate(raw_rows[hdr_idx])
+            ]
+            if not headers:
+                headers = sheet_headers
+            for r in raw_rows[hdr_idx + 1 :]:
+                if not any(c is not None and str(c).strip() for c in r):
+                    continue
+                row_dict = {
+                    sheet_headers[i]: (r[i] if i < len(r) else None)
+                    for i in range(len(sheet_headers))
+                }
+                if len(wb.sheetnames) > 1:
+                    row_dict["_sheet"] = sheet_name
+                all_rows.append(row_dict)
+        wb.close()
+        if len(wb.sheetnames) > 1 and headers and "_sheet" not in headers:
+            headers = ["_sheet"] + headers
+        return headers, iter(all_rows)
+
+    delimiter = "\t" if ext == ".tsv" else ","
+    f = open(path, "r", encoding="utf-8-sig", errors="replace", newline="")
+    reader = csv.DictReader(f, delimiter=delimiter)
+    fieldnames = [c for c in (reader.fieldnames or []) if c]
+
+    def _gen():
+        try:
+            for r in reader:
+                yield r
+        finally:
+            f.close()
+
+    return fieldnames, _gen()
+
+
 def csv_lookup(
     file_path: str = "",
     column: str = "",
@@ -88,12 +146,12 @@ def csv_lookup(
     limit: int = 10,
     agg: str = "",
 ) -> str:
-    """Streaming CSV search, numeric sorting, and aggregation (safe for 1M+ row CSVs)."""
+    """Streaming CSV/TSV/XLSX search, numeric sorting, and aggregation."""
     if not file_path:
         return "Error: file_path is required"
     path = Path(file_path)
     if not path.exists() or not path.is_file():
-        return f"Error: CSV file not found: {file_path}"
+        return f"Error: Tabular file not found: {file_path}"
 
     try:
         cap = max(1, min(25, int(limit)))
@@ -105,83 +163,82 @@ def csv_lookup(
         return f"Error: Unsupported agg '{agg}'. Use count, min, max, avg, or sum."
 
     try:
-        with open(path, "r", encoding="utf-8-sig", errors="replace", newline="") as f:
-            reader = csv.DictReader(f)
-            if not reader.fieldnames:
-                return "Error: CSV has no headers"
-            col_map = {c.lower().strip(): c for c in reader.fieldnames if c}
+        fieldnames, row_iter = _iter_tabular_rows(path)
+        if not fieldnames:
+            return "Error: Tabular file has no headers"
+        col_map = {c.lower().strip(): c for c in fieldnames if c}
 
-            filter_col = None
-            if column and str(column).strip():
-                filter_col = col_map.get(column.lower().strip())
-                if not filter_col:
-                    return f"Error: Column '{column}' not found. Available: {', '.join(reader.fieldnames)}"
+        filter_col = None
+        if column and str(column).strip():
+            filter_col = col_map.get(column.lower().strip())
+            if not filter_col:
+                return f"Error: Column '{column}' not found. Available: {', '.join(fieldnames)}"
 
-            filter_col2 = None
-            if column2 and str(column2).strip():
-                filter_col2 = col_map.get(column2.lower().strip())
-                if not filter_col2:
-                    return f"Error: Column '{column2}' not found. Available: {', '.join(reader.fieldnames)}"
+        filter_col2 = None
+        if column2 and str(column2).strip():
+            filter_col2 = col_map.get(column2.lower().strip())
+            if not filter_col2:
+                return f"Error: Column '{column2}' not found. Available: {', '.join(fieldnames)}"
 
-            sort_col = None
-            if sort_by and str(sort_by).strip():
-                sort_col = col_map.get(sort_by.lower().strip())
-                if not sort_col:
-                    return f"Error: sort_by column '{sort_by}' not found. Available: {', '.join(reader.fieldnames)}"
+        sort_col = None
+        if sort_by and str(sort_by).strip():
+            sort_col = col_map.get(sort_by.lower().strip())
+            if not sort_col:
+                return f"Error: sort_by column '{sort_by}' not found. Available: {', '.join(fieldnames)}"
 
-            needle = str(value or "").lower().strip()
-            needle2 = str(value2 or "").lower().strip()
-            if not filter_col and not filter_col2 and not sort_col and not agg_mode:
-                return "Error: Provide column+value, sort_by, or agg"
+        needle = str(value or "").lower().strip()
+        needle2 = str(value2 or "").lower().strip()
+        if not filter_col and not filter_col2 and not sort_col and not agg_mode:
+            return "Error: Provide column+value, sort_by, or agg"
 
-            matches: List[str] = []
-            heap_items: List[Tuple[float, int, str]] = []
-            agg_count = 0
-            agg_sum = 0.0
-            agg_min: Optional[float] = None
-            agg_max: Optional[float] = None
-            target_num_col = sort_col or filter_col
+        matches: List[str] = []
+        heap_items: List[Tuple[float, int, str]] = []
+        agg_count = 0
+        agg_sum = 0.0
+        agg_min: Optional[float] = None
+        agg_max: Optional[float] = None
+        target_num_col = sort_col or filter_col
 
-            for idx, row in enumerate(reader, start=1):
-                if filter_col and needle:
-                    cell = str(row.get(filter_col, "") or "")
-                    if needle not in cell.lower():
-                        continue
-                if filter_col2 and needle2:
-                    cell2 = str(row.get(filter_col2, "") or "")
-                    if needle2 not in cell2.lower():
-                        continue
-
-                row_str = " | ".join(
-                    f"{k}: {v}" for k, v in row.items() if k and str(v or "").strip()
-                )
-
-                if agg_mode:
-                    if agg_mode == "count":
-                        agg_count += 1
-                    elif target_num_col:
-                        num = _to_float(row.get(target_num_col))
-                        if num is not None:
-                            agg_count += 1
-                            agg_sum += num
-                            agg_min = num if agg_min is None else min(agg_min, num)
-                            agg_max = num if agg_max is None else max(agg_max, num)
+        for idx, row in enumerate(row_iter, start=1):
+            if filter_col and needle:
+                cell = str(row.get(filter_col, "") or "")
+                if needle not in cell.lower():
+                    continue
+            if filter_col2 and needle2:
+                cell2 = str(row.get(filter_col2, "") or "")
+                if needle2 not in cell2.lower():
                     continue
 
-                if sort_col:
-                    num = _to_float(row.get(sort_col))
-                    if num is None:
-                        continue
-                    key = num if descending else -num
-                    entry = (key, idx, f"Row {idx}: {row_str}")
-                    if len(heap_items) < cap:
-                        heapq.heappush(heap_items, entry)
-                    elif entry > heap_items[0]:
-                        heapq.heapreplace(heap_items, entry)
-                else:
-                    matches.append(f"Row {idx}: {row_str}")
-                    if len(matches) >= cap:
-                        break
+            row_str = " | ".join(
+                f"{k}: {v}" for k, v in row.items() if k and v is not None and str(v).strip()
+            )
+
+            if agg_mode:
+                if agg_mode == "count":
+                    agg_count += 1
+                elif target_num_col:
+                    num = _to_float(row.get(target_num_col))
+                    if num is not None:
+                        agg_count += 1
+                        agg_sum += num
+                        agg_min = num if agg_min is None else min(agg_min, num)
+                        agg_max = num if agg_max is None else max(agg_max, num)
+                continue
+
+            if sort_col:
+                num = _to_float(row.get(sort_col))
+                if num is None:
+                    continue
+                key = num if descending else -num
+                entry = (key, idx, f"Row {idx}: {row_str}")
+                if len(heap_items) < cap:
+                    heapq.heappush(heap_items, entry)
+                elif entry > heap_items[0]:
+                    heapq.heapreplace(heap_items, entry)
+            else:
+                matches.append(f"Row {idx}: {row_str}")
+                if len(matches) >= cap:
+                    break
 
         if agg_mode:
             if agg_mode == "count":

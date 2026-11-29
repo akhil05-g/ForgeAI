@@ -173,25 +173,14 @@ def _render_report_view(report: RunReport, run_dir: Path) -> None:
 
 
 # ── Sidebar: LLM Backend Configuration ───────────────────────
-def _get_secret(name: str) -> str:
-    try:
-        return str(st.secrets.get(name, "")).strip()
-    except Exception:
-        return ""
-
-
 with st.sidebar:
     st.title("ForgeAI")
     st.caption("The Agent Factory That Refuses To Bluff")
 
-    server_gemini = _get_secret("GEMINI_API_KEY")
-    env_gemini = os.environ.get("GEMINI_API_KEY", "").strip()
-    has_default_gemini = bool(server_gemini or env_gemini)
-    default_idx = 0 if has_default_gemini else 1
     provider = st.radio(
         "LLM Backend",
         ["Gemini API (Cloud / Live)", "Ollama (Local / Colab Tunnel)"],
-        index=default_idx,
+        index=0,
     )
 
     if st.session_state.get("last_provider") != provider:
@@ -205,18 +194,15 @@ with st.sidebar:
 
     if provider.startswith("Gemini"):
         os.environ["FORGEAI_PROVIDER"] = "gemini"
-        user_gemini_key = st.text_input(
-            "Gemini API Key (optional override)",
+        gemini_key = st.text_input(
+            "Gemini API Key",
             value="",
-            placeholder="Using server Secret (hidden) — or paste your own key" if server_gemini else "Paste your Gemini API key",
+            key="user_gemini_key",
+            placeholder="Paste your own Gemini API key",
             type="password",
-            help="Server secret stays hidden on the backend and is never sent to the browser.",
+            help="Enter your own Gemini API key for this session. Not stored or shared.",
         ).strip()
-        gemini_key = user_gemini_key or server_gemini or env_gemini
-        if gemini_key:
-            os.environ["GEMINI_API_KEY"] = gemini_key
-        if server_gemini and not user_gemini_key:
-            st.caption("Server API key loaded from Secrets (hidden).")
+        os.environ["GEMINI_API_KEY"] = gemini_key
 
         factory_model = st.text_input("Factory / Agent Model", key="cfg_factory_model").strip()
         judge_model = st.text_input("Judge Model", key="cfg_judge_model").strip()
